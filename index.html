@@ -254,7 +254,7 @@ function save(k=cur){if(k&&S.lines[k]){S.lines[k].u=Date.now();push(k)}persist()
 
 /* ---------- Firebase: Anmeldung + Sync je Linie ---------- */
 /* >>> FIREBASE-WERTE EINTRAGEN (Firebase-Konsole > Projekteinstellungen > Deine Apps > Web-App) <<< */
-const FIREBASE_CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""};
+const FIREBASE_CONFIG={apiKey:"AIzaSyDsl9tdlnGhCD6HAlfNlGfLZZk6G0FVMRg",authDomain:"bioverde-9488a.firebaseapp.com",projectId:"bioverde-9488a",appId:"1:421222072650:web:be60adb2f0ac55cc3501b3"};
 let db=null,unsub=null;const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const setSync=m=>{const e=$('#sync');e.textContent={local:'Lokal',cloud:'Cloud ✓',offline:'Offline',busy:'Sync …'}[m];e.className='pill'+(m=='offline'?' offline':'')};
 const loadScript=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)});
