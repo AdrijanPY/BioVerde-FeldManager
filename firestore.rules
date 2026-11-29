@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Nur angemeldete Mitarbeiter dürfen die Linien lesen und schreiben.
+    match /lines/{lineId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+                   && lineId.matches('^(1|1B|2|3|4|5|6|7)-[0-9]{1,2}$')
+                   && request.resource.data.keys().hasOnly(['json','u','by'])
+                   && request.resource.data.json is string
+                   && request.resource.data.json.size() < 200000;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
