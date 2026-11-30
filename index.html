@@ -36,7 +36,7 @@ h1 small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
 .chip{flex:none;height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);font-weight:600;font-size:14px;color:var(--mut);background:#fff}
 .chip b{margin-left:6px;font-weight:800}
 .chip.on{background:var(--g);border-color:var(--g);color:#fff}
-main{padding:12px 16px 90px;max-width:720px;margin:0 auto}
+main{padding:12px 16px 140px;max-width:720px;margin:0 auto}
 details.zone{margin-bottom:10px;border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
 details.zone>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font-weight:800;font-size:17px;color:var(--gd)}
 details.zone>summary::-webkit-details-marker{display:none}
@@ -99,7 +99,7 @@ dialog{border:0;border-radius:20px;padding:20px;width:min(92vw,380px);box-shadow
 dialog::backdrop{background:rgba(15,40,25,.4)}
 dialog[open]{animation:fade .25s}
 #print{display:none}
-body[data-v=book] .search,body[data-v=book] .chips,body[data-v=stats] .search,body[data-v=stats] .chips{display:none}
+body[data-v=book] .search,body[data-v=book] .chips,body[data-v=stats] .search,body[data-v=stats] .chips,body[data-v=nursery] .search,body[data-v=nursery] .chips{display:none}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #nav button{flex:1;height:58px;display:grid;place-items:center;align-content:center;font-weight:700;font-size:12px;color:var(--mut)}
 #nav button.on{color:var(--g)}#nav button span{margin-top:1px}
@@ -138,6 +138,13 @@ details.bf>summary .pill{margin-left:8px;background:var(--gd);color:#fff}
 mark{background:#f1e2b0;color:inherit;border-radius:3px;padding:0 2px}
 .hbtn{width:100%;text-align:left;background:var(--gl);color:var(--gd);font-weight:600;font-size:14px;padding:12px 14px;border-radius:14px;margin-bottom:10px;animation:fade .3s}
 #br .card{margin-bottom:8px}
+details.nd{margin:8px 0 12px}details.nd>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--g);padding:6px 0;list-style:none}
+.tg{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
+.tr{aspect-ratio:1;border-radius:8px;background:#f1f5f2;color:#8a9a90;font-size:12px;font-weight:600;position:relative}
+.tr.on{background:var(--g);color:#fff}.tr.sel{outline:2px solid var(--au)}.tr sup{font-size:8px;position:absolute;top:2px;right:3px}
+#archbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;background:var(--gd);color:#fff;border-radius:12px;padding:8px 12px;font-size:12.5px}#archbar[hidden]{display:none}
+#archbar button{background:#fff;color:var(--gd);border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px}
+body.ro .sheet .q,body.ro .sheet .pl .row .btn:not(.s),body.ro .sheet details:not(.bf),body.ro .sheet select[data-a=pst],body.ro [data-a=nout],body.ro #fab{display:none!important}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
 .kpi{border:1px solid var(--line);border-radius:14px;padding:12px;animation:fade .45s both}
 .kpi b{display:block;font-family:var(--serif);font-size:27px;color:var(--gd);line-height:1.1}.kpi span{font-size:12px;color:var(--mut)}
@@ -187,8 +194,67 @@ h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gd);
 @keyframes seam{0%{opacity:1;transform:scaleX(.15)}35%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
 #intro .sk{position:absolute;left:0;right:0;z-index:4;text-align:center;bottom:calc(18px + env(safe-area-inset-bottom));font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#6f9482;opacity:0;animation:up 1s 1.8s both;transition:opacity .4s}
 #intro.out .sk{opacity:0;animation:none}
-@media print{body>*:not(#print){display:none!important}#print{display:block;font-family:Arial,sans-serif;font-size:11px}#print h1{font-size:18px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e6f2ea}}
+@page{size:A4 landscape;margin:10mm}
+@media print{body>*:not(#print){display:none!important}#print{display:block!important;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10.5pt}
+.pp{break-after:page;page-break-after:always}.pp:last-child{break-after:auto;page-break-after:auto}
+.ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0f3d2e;padding-bottom:4px;margin-bottom:8px}.ph b{font-size:14pt;color:#0f3d2e}
+.pt{width:100%;border-collapse:collapse}.pt th,.pt td{border:1px solid #777;padding:4px 6px;text-align:left;vertical-align:top}.pt th{background:#e6f2ea}.pt thead{display:table-header-group}.pt tr{break-inside:avoid;page-break-inside:avoid}.pf{margin-top:6px;font-size:9pt;color:#555;text-align:right}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+html{-webkit-text-size-adjust:100%}
+button,input,select,summary{touch-action:manipulation}
+.top .ib{width:40px;height:40px;flex:none}.top .pill{white-space:nowrap}
+h1{min-width:0;overflow:hidden;white-space:nowrap}
+#bTour.pulse{animation:tpulse 1.6s ease-in-out infinite}
+@keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(176,141,60,.0)}50%{box-shadow:0 0 0 7px rgba(176,141,60,.35)}}
+header .search{max-height:60px;overflow:hidden;transition:max-height .25s,opacity .2s,margin .25s}
+header .chips{max-height:52px;transition:max-height .25s,opacity .2s,margin .25s}
+header.compact .search,header.compact .chips{max-height:0;opacity:0;margin-top:0;pointer-events:none}
+.sheet{max-height:90vh;max-height:90dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+dialog{max-height:88vh;max-height:88dvh;overflow:auto}
+.chip{min-height:40px}
+/* Anzucht: Karten statt Tabelle */
+.nrow{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
+.nmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;animation:fade .3s both}
+.nrow.dn .nmain{background:#fafcfb}.nrow.dn .nmid b{color:#7d8c83}
+.ntray{flex:none;width:54px;height:54px;border-radius:12px;background:var(--gl);color:var(--gd);display:grid;place-content:center;text-align:center;font-weight:800;font-size:21px;line-height:1}
+.ntray small{font-size:8.5px;font-weight:600;color:var(--mut);margin-bottom:3px;letter-spacing:.02em}
+.nrow.dn .ntray{background:#f1f4f2;color:#8a9a90}
+.nmid{flex:1;min-width:0;display:grid;gap:1px}.nmid b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nmid i{font-style:normal;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ns{font-size:12.5px;color:var(--mut);display:block}
+.nst{flex:none;text-align:right;display:grid;color:var(--g)}.nst b{font-size:19px;line-height:1.1}.nst small{font-size:11px;color:var(--mut)}
+.nok{flex:none;width:54px;border-radius:14px;background:var(--gl);color:var(--g);font-size:22px;font-weight:700}.nok:active{background:var(--gm)}
+.nfm{display:grid;gap:6px}.nfm label{font-size:12px;font-weight:700;color:var(--mut);display:grid;gap:4px;margin-top:8px}
+.cr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:0}.cr .cl{font-size:12px;color:var(--mut);font-weight:600}
+.nbtn{display:grid;gap:8px;margin-top:16px}.btn.dng{color:#a32222}
+#fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--g);color:#fff;font-size:34px;font-weight:300;line-height:1;box-shadow:0 8px 22px rgba(15,61,46,.38);display:none;place-items:center;z-index:7}
+body[data-v=nursery] #fab{display:grid}body.ro #fab{display:none!important}
+/* Heft-Tabelle wird auf dem Handy zu Karten */
+@media(max-width:640px){
+ .paper{overflow:visible;border:0;background:none}
+ table.hf,.hf tbody{display:block;min-width:0;width:100%}.hf thead{display:none}
+ .hf tr{display:flex;flex-direction:column;position:relative;padding:12px 12px 12px 72px;margin-bottom:8px;border:1px solid var(--gm);border-radius:14px;background:#fff;min-height:64px}
+ .hf tr.cur{background:var(--gl)}
+ .hf td{display:block;padding:2px 0;border:0!important;background:none!important}
+ .hf td:first-child{position:absolute;left:12px;top:12px;font-size:17px;color:var(--gd);background:var(--gl)!important;border-radius:10px;padding:9px 10px}.hf tr.cur td:first-child{background:#fff!important}
+ .hf td:nth-child(3){order:1;font-size:15px}.hf td:nth-child(2){order:2;color:var(--mut);margin-bottom:4px}.hf td:nth-child(n+4){order:3}
+ .hf td:empty{display:none}
+ .hf td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+}
+/* Tutorial */
+#tour{position:fixed;inset:0;z-index:80;animation:fade .25s both;transition:opacity .25s}#tour.out{opacity:0}
+#tour .tb{position:absolute;inset:0}
+#tour .ts{position:absolute;border-radius:14px;box-shadow:0 0 0 100vmax rgba(6,28,20,.76);outline:2px solid #d4b062;transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#tour .ts.tp{animation:tring 1.4s ease-in-out infinite}
+@keyframes tring{0%,100%{outline-offset:0}50%{outline-offset:6px}}
+#tour .tc{position:absolute;background:#fff;border-radius:18px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1);color:var(--ink)}
+#tour .tdots{display:flex;gap:4px;margin-bottom:10px}#tour .tdots i{flex:1;height:3px;border-radius:3px;background:var(--line)}#tour .tdots i.dn{background:var(--gm)}#tour .tdots i.on{background:var(--g)}
+#tour .tt{display:block;font-family:var(--serif);font-size:18px;color:var(--gd);margin-bottom:4px}
+#tour .tx{margin:0;font-size:14.5px;line-height:1.45;color:#33423a}
+#tour .th{font-size:12.5px;font-weight:700;color:var(--au);margin-top:8px}#tour .th:empty{display:none}
+#tour .tf{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}#tour .tf span{display:flex;gap:8px}
+#tour .tlink{color:var(--mut);font-size:13px;font-weight:600;padding:8px 4px}
 </style>
 </head>
 <body>
@@ -203,17 +269,18 @@ h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gd);
     <svg class="logo" viewBox="0 0 40 40" fill="none" stroke="#1f6b4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33C8 17 17 8 33 7c0 16-8 25-22 25M8 33l14-14"/></svg>
     <h1>BioVerde<small>Feld-Manager</small></h1>
     <span class="pill" id="sync">Lokal</span>
-    <button class="ib" id="bLeg" aria-label="Legende">?</button>
+    <button class="ib" id="bTour" aria-label="Tutorial starten"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
     <button class="ib" id="bMenu" aria-label="Menü">⋯</button>
   </div>
   <div class="search"><input id="q" type="search" placeholder="Zone 1B, L5, Tomate, Notiz …" autocomplete="off"></div>
-  <div class="chips" id="chips"></div>
+  <div class="chips" id="chips"></div><div id="archbar" hidden></div>
 </header>
 <main id="list"></main>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <dialog id="dlg"><form method="dialog" id="dform"><h2 id="dt" style="margin:0 0 12px;font-size:18px;color:var(--gd)"></h2><div id="db"></div><div class="row" style="margin-top:14px"><button type="button" class="btn s" id="dno" style="flex:1">Abbrechen</button><button type="button" class="btn s" id="ddel" style="flex:1;color:#a32222;display:none">Löschen</button><button class="btn" id="dok" style="flex:1">OK</button></div></form></dialog>
-<nav id="nav"><button data-a="view" data-k="fields">🌱<span>Felder</span></button><button data-a="view" data-k="book">📖<span>Heft</span></button><button data-a="view" data-k="stats">📊<span>Statistik</span></button></nav>
+<nav id="nav"><button data-a="view" data-k="fields">🌱<span>Felder</span></button><button data-a="view" data-k="nursery">🪴<span>Anzucht</span></button><button data-a="view" data-k="book">📖<span>Heft</span></button><button data-a="view" data-k="stats">📊<span>Statistik</span></button></nav>
+<button id="fab" data-a="nadd" aria-label="Neue Zeile">+</button>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="login" hidden><form id="lform"><svg viewBox="0 0 40 40" width="46" height="46" style="margin:0 auto" fill="none" stroke="#1f6b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33C8 17 17 8 33 7c0 16-8 25-22 25M8 33l14-14"/></svg><h2>BioVerde</h2><p>Feld-Manager · Anmeldung für Mitarbeiter</p>
 <label>E-Mail<input type="email" id="le" required autocomplete="username"></label><label>Passwort<input type="password" id="lp" required autocomplete="current-password"></label><div id="lerr"></div><button class="btn">Anmelden</button></form></div>
@@ -237,20 +304,21 @@ const colorOf=c=>{let h=0;for(const ch of c||'')h=(h*31+ch.charCodeAt(0))%360;re
 
 /* ---------- Betriebsstruktur (laut Pflanzplan) ---------- */
 const ZONES=[{id:'1',n:17,len:8},{id:'1B',n:5,len:3},{id:'2',n:8,len:8.6},{id:'3',n:12,len:26},{id:'4',n:16,len:13.3},{id:'5',n:12,len:27},{id:'6',n:17,len:40},{id:'7',n:17,len:40}];
-const BEDW=0.3,VER=2,SK='bv2_data',APP_V='2.0';
+const BEDW=0.3,VER=2,SK='bv2_data',APP_V='3.0';
 const zrank=z=>{const i=ZONES.findIndex(x=>x.id==z);return i<0?99:i};
 const lenOf=z=>(ZONES.find(x=>x.id==z)||{len:0}).len;
 const fm1=n=>n.toFixed(1).replace('.',','),fm2=n=>n.toFixed(2).replace('.',',');
 const shareF=sh=>{const[n,d]=(sh||'1/1').split('/').map(Number);return d?n/d:1};
 const mk=(z,l)=>({zone:String(z),line:l,plantings:[],treatments:[],history:[],note:'',u:0});
-function fresh(){const L={};ZONES.forEach(z=>{for(let l=1;l<=z.n;l++)L[z.id+'-'+l]=mk(z.id,l)});return{v:VER,lines:L}}
+function fresh(){const L={};ZONES.forEach(z=>{for(let l=1;l<=z.n;l++)L[z.id+'-'+l]=mk(z.id,l)});return{v:VER,lines:L,nursery:{}}}
 /* ---------- Daten ---------- */
 let S=null;try{S=JSON.parse(localStorage[SK]||'null')}catch(e){}
 if(!S||S.v!==VER||!S.lines)S=fresh();else{const f=fresh();Object.keys(f.lines).forEach(k=>{if(!S.lines[k])S.lines[k]=f.lines[k]});Object.keys(S.lines).forEach(k=>{if(!f.lines[k])delete S.lines[k]})}
+S.nursery=S.nursery||{};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),3200)}
-const persist=()=>{try{localStorage[SK]=JSON.stringify(S)}catch(e){toast('Speicher voll – bitte Sicherung herunterladen')}};
+const persist=()=>{if(RO)return;try{localStorage[SK]=JSON.stringify(S)}catch(e){toast(t('Speicher voll – bitte Sicherung herunterladen'))}};
 const who=()=>window.__user&&window.__user.email?window.__user.email.split('@')[0]:'';
-function save(k=cur){if(k&&S.lines[k]){S.lines[k].u=Date.now();push(k)}persist()}
+function save(k=cur){if(RO)return;if(k&&S.lines[k]){S.lines[k].u=Date.now();push(k)}persist()}
 
 /* ---------- Firebase: Anmeldung + Sync je Linie ---------- */
 /* >>> FIREBASE-WERTE EINTRAGEN (Firebase-Konsole > Projekteinstellungen > Deine Apps > Web-App) <<< */
@@ -259,7 +327,7 @@ let db=null,unsub=null;const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const setSync=m=>{const e=$('#sync');e.textContent={local:'Lokal',cloud:'Cloud ✓',offline:'Offline',busy:'Sync …'}[m];e.className='pill'+(m=='offline'?' offline':'')};
 const loadScript=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)});
 const hasData=l=>l.plantings.length||l.history.length||l.treatments.length||l.note;
-function push(k){if(!db||!window.__user||!S.lines[k])return;const l=S.lines[k];
+function push(k){if(RO||!db||!window.__user||!S.lines[k])return;const l=S.lines[k];
   db.collection('lines').doc(k).set({json:JSON.stringify(l),u:l.u||0,by:who()}).catch(()=>setSync('offline'))}
 function refreshUI(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!a.closest('#login'))return;render();if(cur&&sheet.classList.contains('on'))sheetRender()}
 function listen(){if(unsub)unsub();let first=1;setSync('busy');
@@ -267,9 +335,9 @@ function listen(){if(unsub)unsub();let first=1;setSync('busy');
     const remote={};
     snap.docs.forEach(d=>{const x=d.data(),loc=S.lines[d.id];remote[d.id]=x.u||0;if(!loc)return;let r;try{r=JSON.parse(x.json)}catch(e){return}
       if((r.u||0)>(loc.u||0)&&Array.isArray(r.plantings)&&Array.isArray(r.treatments)&&Array.isArray(r.history))S.lines[d.id]=r});
-    if(first&&!snap.metadata.fromCache){first=0;Object.entries(S.lines).forEach(([k,l])=>{if(hasData(l)&&(l.u||0)>(remote[k]===undefined?-1:remote[k]))push(k)})}
+    if(first&&!snap.metadata.fromCache){first=0;setTimeout(()=>cloudBackup().catch(()=>{}),4000);Object.entries(S.lines).forEach(([k,l])=>{if(hasData(l)&&(l.u||0)>(remote[k]===undefined?-1:remote[k]))push(k)})}
     persist();refreshUI();setSync(snap.metadata.fromCache?'offline':snap.metadata.hasPendingWrites?'busy':'cloud')},
-  e=>{setSync('offline');if(e&&e.code=='permission-denied')toast('Keine Berechtigung – bitte neu anmelden')})}
+  e=>{setSync('offline');if(e&&e.code=='permission-denied')toast(t('Keine Berechtigung – bitte neu anmelden'))})}
 async function fbInit(){
   const c=FIREBASE_CONFIG;if(!c.apiKey)return setSync('local');
   if(!localStorage.bv_authed)$('#login').hidden=false;
@@ -277,7 +345,7 @@ async function fbInit(){
     await loadScript(FB+'firebase-app-compat.js');await loadScript(FB+'firebase-auth-compat.js');await loadScript(FB+'firebase-firestore-compat.js');
     if(!firebase.apps.length)firebase.initializeApp(c);
     db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
-    firebase.auth().onAuthStateChanged(u=>{window.__user=u;if(u){localStorage.bv_authed=1;$('#login').hidden=true;listen()}else{if(unsub)unsub();$('#login').hidden=false;setSync('local')}});
+    firebase.auth().onAuthStateChanged(u=>{window.__user=u;if(u){localStorage.bv_authed=1;$('#login').hidden=true;listen();listenN();listenAux()}else{if(unsub)unsub();if(unsubN)unsubN();if(unsubA)unsubA();$('#login').hidden=false;setSync('local')}});
   }catch(e){setSync('offline');if(localStorage.bv_authed)$('#login').hidden=true}
 }
 $('#lform').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('#lerr').textContent='';
@@ -291,7 +359,7 @@ const eff=p=>p.status==='Wächst'&&p.harvest&&p.harvest<=today()?'Erntebereit':p
 function st(l){const a=l.plantings;if(!a.length)return'free';return a.some(p=>eff(p)==='Erntebereit')?'ready':'busy'}
 let F='all',Q='',cur=null,V='fields',BZ='1';const openZ=new Set();
 const qhit=(h,q)=>q.toLowerCase().replace(/\b(zone|linie)\s+(\d+[a-z]?)/g,'$1$2').split(/\s+/).filter(Boolean).every(w=>/^(zone|z|linie|l)\d+[a-z]?$/.test(w)?h.includes(' '+w+' '):h.includes(w));
-const hay=l=>(' zone'+l.zone+' z'+l.zone+' l'+l.line+' linie'+l.line+' '+[...l.plantings.map(p=>p.crop+' '+p.status),l.note,...l.treatments.map(t=>t.c+' '+(ALLC[t.c]||''))].join(' ')+' ').toLowerCase();
+const hay=l=>(' zone'+l.zone+' z'+l.zone+' l'+l.line+' linie'+l.line+' '+[...l.plantings.map(p=>p.crop+' '+cropDisp(p.crop)+' '+p.status),l.note,...l.treatments.map(t=>t.c+' '+(ALLC[t.c]||''))].join(' ')+' ').toLowerCase();
 function match(l){const s=st(l);if(F=='busy'&&s=='free')return false;if(F=='free'&&s=='ready')return false;if(F=='free'&&s!='free'&&freeCap(l)<.01)return false;if(F=='ready'&&s!='ready')return false;
   return qhit(hay(l),Q)}
 
@@ -305,8 +373,8 @@ function card(l){const s=st(l),k=l.zone+'-'+l.line;
   const lh=l.history[l.history.length-1];const fc=freeCap(l),sub=l.plantings.length?'gepflanzt '+fd(l.plantings[0].plant)+(fc>.01?' · noch '+fm1(fc*lenOf(l.zone))+' m frei':''):(lh?'frei · zuletzt '+esc(lh.crop)+' ('+fd(lh.done)+')':'frei · bereit zum Bepflanzen');
   return`<button class="card ${s}" data-a="open" data-k="${k}"><div class="lid">L${l.line}</div><div class="cb"><div class="t">${t}${s=='ready'?'<span class="badge">Erntebereit</span>':''}</div><div class="s">${sub}</div>${bar(l)}<div style="margin-top:6px">${last}</div></div></button>`}
 function render(){
-  document.body.dataset.v=V;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==V));if(V=='book')return renderBook();if(V=='stats')return renderStats();
-  const all=Object.values(S.lines);
+  document.body.dataset.v=V;tourHint();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==V));if(V=='book')return renderBook();if(V=='stats')return renderStats();if(V=='nursery')return renderNursery();
+  const all=Object.values(DS().lines);
   const cnt={all:all.length,busy:all.filter(l=>st(l)!='free').length,free:all.filter(l=>st(l)=='free'||freeCap(l)>.01&&st(l)!='ready').length,ready:all.filter(l=>st(l)=='ready').length};
   $('#chips').innerHTML=[['all','Alle'],['busy','Belegt'],['free','Frei / Bereit'],['ready','Erntebereit']].map(([k,n])=>`<button class="chip ${F==k?'on':''}" data-a="f" data-k="${k}">${n}<b>${cnt[k]}</b></button>`).join('');
   const zs={};all.forEach(l=>(zs[l.zone]=zs[l.zone]||[]).push(l));
@@ -318,7 +386,7 @@ function render(){
   let hint='';if(Q){const n=entries().filter(e=>!e.cur&&matchQ(e,Q)).length;if(n)hint=`<button class="hbtn" data-a="tobooksearch">📖 ${n} vergangene ${n==1?'Eintrag':'Einträge'} zu „${esc(Q)}" im Heft ansehen</button>`}
   $('#list').innerHTML=hint+(h||'<div class="empty">Auf den Feldern nichts gefunden.<br>Vergangene Durchgänge findest du im Heft.</div>');
 }
-document.addEventListener('toggle',e=>{const z=e.target.dataset?.z;if(z){e.target.open?openZ.add(z):openZ.delete(z)}if(e.target.classList&&e.target.classList.contains('bf'))B.more=e.target.open},true);
+document.addEventListener('toggle',e=>{const z=e.target.dataset?.z;if(z){e.target.open?openZ.add(z):openZ.delete(z)}if(e.target.classList&&e.target.classList.contains('bf'))B.more=e.target.open;if(e.target.classList&&e.target.classList.contains('nd'))NF.gridOpen=e.target.open},true);
 $('#q').addEventListener('input',e=>{Q=e.target.value.trim().toLowerCase();render()});
 
 /* ---------- Sheet ---------- */
@@ -326,11 +394,11 @@ const sheet=$('#sheet'),scrim=$('#scrim');
 function openSheet(html){sheet.innerHTML='<div class="grab"></div>'+html;sheet.classList.add('on');scrim.classList.add('on')}
 function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');cur=null;render()}
 scrim.onclick=closeSheet;
-const L=()=>S.lines[cur];
+const L=()=>DS().lines[cur];
 function sheetRender(){const l=L();if(!l)return;const keep=sheet.scrollTop;
   const len=lenOf(l.zone);
   const pls=l.plantings.map(p=>`<div class="pl"><div class="r"><div><b>${esc(p.crop)}</b> <span class="tag">${esc(p.share)}</span></div>
-    <select data-a="pst" data-id="${p.id}" style="width:auto">${['Wächst','Erntebereit'].map(o=>`<option ${eff(p)==o?'selected':''}>${o}</option>`).join('')}</select></div>
+    <select data-a="pst" data-id="${p.id}" style="width:auto">${['Wächst','Erntebereit'].map(o=>`<option value="${o}" ${eff(p)==o?'selected':''}>${o}</option>`).join('')}</select></div>
     <div style="font-size:13px;color:var(--mut);margin:6px 0 10px">${fm1(shareF(p.share)*len)} m · ${fm1(shareF(p.share)*len*BEDW)} m² · gepflanzt ${fdy(p.plant)||'–'} · Ernte geplant ${fdy(p.harvest)||'–'}${p.by?' · '+esc(p.by):''}</div>
     <div class="row"><button class="btn sm" data-a="harvest" data-id="${p.id}">Geerntet / Abräumen</button><button class="btn s sm" data-a="edpl" data-id="${p.id}">Bearbeiten</button></div></div>`).join('')||'<div class="empty" style="padding:14px">Diese Linie ist frei und bereit.</div>';
   const tg=l.treatments.map((t,i)=>`<button class="tag ${grp(t.c)}" data-a="edtr" data-i="${i}" title="${esc(t.by||'')}">${t.c} ${fd(t.d)}${t.n?' · '+esc(t.n):''}</button>`).join('');
@@ -341,12 +409,12 @@ function sheetRender(){const l=L();if(!l)return;const keep=sheet.scrollTop;
   sheet.innerHTML=`<div class="grab"></div><div class="sh"><h2>Zone ${l.zone} · Linie ${l.line}<small style="display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:500;color:var(--mut);margin-top:2px">${fm1(lenOf(l.zone))} m · ${fm1(lenOf(l.zone)*BEDW)} m²</small></h2><button class="ib" data-a="close">✕</button></div>
   <h3>Bepflanzung</h3>${pls}${last}
   <details ${l.plantings.length?'':'open'}><summary class="btn s" style="display:flex;align-items:center;justify-content:center;list-style:none;margin-top:6px">+ Pflanzung hinzufügen</summary>
-    <div class="fm" style="margin-top:10px"><label class="w">Gemüseart<select id="fc"><option value="">Bitte wählen …</option>${Object.entries(CROP_GROUPS).map(([g,a])=>`<optgroup label="${g}">${a.map(c=>`<option>${c}</option>`).join('')}</optgroup>`).join('')}<option value="__o">Andere …</option></select></label><label class="w" id="fo" style="display:none">Andere Kultur<input id="fo2" placeholder="Name der Kultur" autocomplete="off"></label>
+    <div class="fm" style="margin-top:10px"><label class="w">Gemüseart<select id="fc"><option value="">Bitte wählen …</option>${Object.entries(CROP_GROUPS).map(([g,a])=>`<optgroup label="${g}">${a.map(c=>`<option value="${esc(c)}">${c}</option>`).join('')}</optgroup>`).join('')}<option value="__o">Andere …</option></select></label><label class="w" id="fo" style="display:none">Andere Kultur<input id="fo2" placeholder="Name der Kultur" autocomplete="off"></label>
     <div class="w" id="fw"></div>
     <label>Anteil<select id="fs"><option>1/1</option><option>3/4</option><option>2/3</option><option>1/2</option><option>1/3</option><option>1/4</option></select></label>
     <label>Pflanzdatum<input id="fp" type="date" value="${today()}"></label>
     <label>Ernte geplant<input id="fh" type="date"></label>
-    <label>Status<select id="ft"><option>Wächst</option><option>Erntebereit</option></select></label>
+    <label>Status<select id="ft"><option value="Wächst">Wächst</option><option value="Erntebereit">Erntebereit</option></select></label>
     <button class="btn w" data-a="addpl">Bepflanzen</button></div></details>
   <h3>Dünger</h3><div class="grid">${qb('d')}</div>
   <h3>Nutri Plus</h3><div class="grid">${qb('n')}</div>
@@ -359,7 +427,7 @@ function sheetRender(){const l=L();if(!l)return;const keep=sheet.scrollTop;
   const cropV=()=>$('#fc').value=='__o'?$('#fo2').value.trim():$('#fc').value;
   const rw=()=>{const w=rotation(l,cropV());$('#fw').innerHTML=w?`<div class="warn">${w}</div>`:''};
   $('#fc').onchange=e=>{$('#fo').style.display=e.target.value=='__o'?'grid':'none';rw()};$('#fo2').oninput=rw;
-  $('#nt').onchange=e=>{l.note=e.target.value;save()};
+  $('#nt').readOnly=RO;$('#nt').onchange=e=>{if(RO)return;l.note=e.target.value;save()};
 }
 function rotation(l,crop){const f=fam(crop);if(!f)return'';const y=new Date().getFullYear()-3;
   const hit=[...l.history.map(h=>({c:h.crop,d:h.done})),...l.plantings.map(p=>({c:p.crop,d:p.plant}))].filter(h=>fam(h.c)==f&&(h.d||'9')>=y+'').pop();
@@ -375,12 +443,13 @@ const ask=(title,ph,val='')=>askForm(title,`<input name="v" placeholder="${esc(p
 /* ---------- Aktionen ---------- */
 async function onAct(el){
   const a=el.dataset.a,l=cur&&L();
+  if(RO&&WR.has(a))return toast(t('Archiv ist schreibgeschützt'));if(NEWACT.has(a))return onAct2(el,a);
   if(a=='f'){F=el.dataset.k;render()}
   else if(a=='open'){cur=el.dataset.k;openSheet('');sheetRender()}
   else if(a=='close')closeSheet();
   else if(a=='tr'){const c=el.dataset.c;let n='';
     if(c=='A'||grp(c)=='p'){n=await ask(CODES.d[c]||CODES.p[c],'Dosis / Menge / Details (optional)');if(n===null)return}
-    if(l.treatments.some(t=>t.c==c&&t.d==today())&&!confirm(c+' wurde heute schon eingetragen. Trotzdem nochmal?'))return;
+    if(l.treatments.some(t=>t.c==c&&t.d==today())&&!confirm(c+' '+t('wurde heute schon eingetragen. Trotzdem nochmal?')))return;
     l.treatments.push({d:today(),c,...(n?{n}:{}),by:who()});save();sheetRender();
     const b=sheet.querySelector(`.q[data-c="${c}"]`);b&&b.classList.add('ok')}
   else if(a=='edtr'){const i=+el.dataset.i,t=l.treatments[i];if(!t)return;
@@ -389,66 +458,59 @@ async function onAct(el){
     l.treatments.sort((a,b)=>a.d<b.d?-1:1);save();sheetRender()}
   else if(a=='edpl'){const p=l.plantings.find(x=>x.id==el.dataset.id);if(!p)return;
     const r=await askForm('Pflanzung bearbeiten: '+p.crop,`<label>Anteil der Linie<select name="s">${['1/1','3/4','2/3','1/2','1/3','1/4'].map(o=>`<option ${o==p.share?'selected':''}>${o}</option>`).join('')}</select></label><label style="margin-top:8px">Pflanzdatum<input type="date" name="p" value="${p.plant||''}"></label><label style="margin-top:8px">Ernte geplant<input type="date" name="h" value="${p.harvest||''}"></label>`,1);
-    if(!r)return;if(r._del){if(confirm('Pflanzung „'+p.crop+'“ komplett löschen? (Es entsteht kein Eintrag im Heft)')){l.plantings=l.plantings.filter(x=>x!==p);save();sheetRender()}return}
-    if(!r.p)return toast('Pflanzdatum fehlt');if(r.h&&r.h<r.p)return toast('Erntedatum liegt vor dem Pflanzdatum');
-    if(l.plantings.filter(x=>x!==p).reduce((a,x)=>a+shareF(x.share),0)+shareF(r.s)>1.001)return toast('Die Anteile übersteigen die Linie');
+    if(!r)return;if(r._del){if(confirm(t('Pflanzung löschen?')+' „'+t(p.crop)+'“ '+t('(Es entsteht kein Eintrag im Heft)'))){l.plantings=l.plantings.filter(x=>x!==p);save();sheetRender()}return}
+    if(!r.p)return toast(t('Pflanzdatum fehlt'));if(r.h&&r.h<r.p)return toast(t('Erntedatum liegt vor dem Pflanzdatum'));
+    if(l.plantings.filter(x=>x!==p).reduce((a,x)=>a+shareF(x.share),0)+shareF(r.s)>1.001)return toast(t('Die Anteile übersteigen die Linie'));
     p.share=r.s;p.plant=r.p;p.harvest=r.h;save();sheetRender()}
   else if(a=='addpl'){const sel=$('#fc').value,crop=(sel=='__o'?$('#fo2').value:sel).trim(),pd=$('#fp').value,hd=$('#fh').value,sh=$('#fs').value;
-    if(!crop){toast('Bitte eine Gemüseart wählen');return}if(!pd)return toast('Pflanzdatum fehlt');if(hd&&hd<pd)return toast('Erntedatum liegt vor dem Pflanzdatum');
-    if(l.plantings.reduce((a,x)=>a+shareF(x.share),0)+shareF(sh)>1.001)return toast('Die Linie ist schon voll belegt – Anteil anpassen');
-    l.plantings.push({id:Math.random().toString(36).slice(2),crop,share:sh,plant:pd,harvest:hd,status:$('#ft').value,by:who()});save();sheetRender();toast('Bepflanzt – im Heft eingetragen')}
+    if(!crop){toast(t('Bitte eine Gemüseart wählen'));return}if(!pd)return toast(t('Pflanzdatum fehlt'));if(hd&&hd<pd)return toast(t('Erntedatum liegt vor dem Pflanzdatum'));
+    if(l.plantings.reduce((a,x)=>a+shareF(x.share),0)+shareF(sh)>1.001)return toast(t('Die Linie ist schon voll belegt – Anteil anpassen'));
+    l.plantings.push({id:Math.random().toString(36).slice(2),crop,share:sh,plant:pd,harvest:hd,status:$('#ft').value,by:who()});save();sheetRender();toast(t('Bepflanzt – im Heft eingetragen'))}
   else if(a=='harvest'){const p=l.plantings.find(x=>x.id==el.dataset.id);if(!p)return;
     const r=await askForm('Ernte abschließen: '+p.crop,`<label>Erntedatum<input type="date" name="d" value="${today()}" min="${p.plant||''}" max="${today()}"></label><label style="margin-top:8px">Ertrag (optional)<input name="y" placeholder="z. B. 12 kg oder 8 Kisten"></label>`);
     if(!r)return;l.plantings=l.plantings.filter(x=>x!==p);
     l.history.push({crop:p.crop,share:p.share,plant:p.plant,done:r.d||today(),yield:(r.y||'').trim(),by:p.by||'',doneBy:who(),treatments:l.treatments.slice()});
-    if(!l.plantings.length)l.treatments=[];save();sheetRender();toast('Geerntet – ins Heft archiviert')}
-  else if(a=='mic'){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert('Diktieren wird in diesem Browser nicht unterstützt.');
+    if(!l.plantings.length)l.treatments=[];save();sheetRender();toast(t('Geerntet – ins Heft archiviert'))}
+  else if(a=='mic'){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert(t('Diktieren wird in diesem Browser nicht unterstützt.'));
     const r=new SR();r.lang='de-DE';el.textContent='🎤 Ich höre zu …';r.onresult=e=>{const t=$('#nt');t.value=(t.value+' '+e.results[0][0].transcript).trim();l.note=t.value;save()};r.onend=()=>el.textContent='🎤 Diktieren';r.start()}
-  else if(a=='menu')menu();else if(a=='legend')legend();else if(a=='view'){V=el.dataset.k;render()}else if(a=='tobook'){const z=l.zone;closeSheet();V='book';BZ=z;render()}else if(a=='flip')flip(+el.dataset.k);else if(a=='bset'){const f=el.dataset.f,k=el.dataset.k;B[f]=(f=='year'&&B.year==k)?'':k;renderBook()}else if(a=='sy'){SY=SY==el.dataset.k?'':el.dataset.k;renderStats()}else if(a=='bmode'){B.mode=el.dataset.k;renderBook()}else if(a=='breset'){B={...B,q:'',st:'',year:'',zone:'',crop:'',code:'',from:'',to:''};renderBook()}else if(a=='tobooksearch'){B={...B,q:Q,st:'',year:'',zone:'',crop:'',code:'',from:'',to:'',mode:'list'};V='book';render()}
-  else if(a=='pdf'){printView();closeSheet();setTimeout(()=>print(),150)}
-  else if(a=='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=document.createElement('a');u.href=URL.createObjectURL(b);u.download='bioverde-sicherung-'+today()+'.json';u.click()}
+  else if(a=='menu')menu();else if(a=='legend')legend();else if(a=='view'){tourEnd();V=el.dataset.k;render()}else if(a=='tobook'){const z=l.zone;closeSheet();V='book';BZ=z;render()}else if(a=='flip')flip(+el.dataset.k);else if(a=='bset'){const f=el.dataset.f,k=el.dataset.k;B[f]=(f=='year'&&B.year==k)?'':k;renderBook()}else if(a=='sy'){SY=SY==el.dataset.k?'':el.dataset.k;renderStats()}else if(a=='bmode'){B.mode=el.dataset.k;renderBook()}else if(a=='breset'){B={...B,q:'',st:'',year:'',zone:'',crop:'',code:'',from:'',to:''};renderBook()}else if(a=='tobooksearch'){B={...B,q:Q,st:'',year:'',zone:'',crop:'',code:'',from:'',to:'',mode:'list'};V='book';render()}
+  else if(a=='exp'){const b=new Blob([JSON.stringify(DS(),null,1)],{type:'application/json'});const u=document.createElement('a');u.href=URL.createObjectURL(b);u.download='bioverde-sicherung-'+today()+'.json';u.click()}
   else if(a=='imp')$('#file').click();
-  else if(a=='logout'){if(!confirm('Abmelden? Die Daten bleiben in der Cloud, werden aber von diesem Gerät entfernt.'))return;localStorage.removeItem('bv_authed');S=fresh();persist();await firebase.auth().signOut();closeSheet()}
+  else if(a=='logout'){if(!confirm(t('Abmelden? Die Daten bleiben in der Cloud, werden aber von diesem Gerät entfernt.')))return;localStorage.removeItem('bv_authed');S=fresh();persist();await firebase.auth().signOut();closeSheet()}
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&el.tagName!='SELECT')onAct(el)});
-document.addEventListener('change',e=>{if(e.target.dataset.a=='pst'){const p=L().plantings.find(x=>x.id==e.target.dataset.id);p.status=e.target.value;if(p.status=='Wächst'&&p.harvest&&p.harvest<=today())p.harvest='';save();sheetRender()}});
-$('#bMenu').dataset.a='menu';$('#bLeg').dataset.a='legend';
+document.addEventListener('change',e=>{if(e.target.dataset.a=='pst'){if(RO)return;const p=L().plantings.find(x=>x.id==e.target.dataset.id);p.status=e.target.value;if(p.status=='Wächst'&&p.harvest&&p.harvest<=today())p.harvest='';save();sheetRender()}});
+$('#bMenu').dataset.a='menu';$('#bTour').dataset.a='tour';
 let tx=0,ty=0;
 document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{const c=e.target.closest('.card');if(!c)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(dx<-70&&Math.abs(dy)<30){c.style.transform='translateX(-12px)';setTimeout(()=>onAct(c),120)}});
-$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!confirm('Alle aktuellen Daten durch die Sicherung ersetzen?'))return;const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(d.v!==VER||!d.lines)throw 0;let n=0;Object.keys(S.lines).forEach(k=>{const o=S.lines[k];S.lines[k]=d.lines[k]?{...mk(o.zone,o.line),...d.lines[k],u:Date.now()}:{...mk(o.zone,o.line),u:Date.now()};if(d.lines[k])n++});
-    persist();Object.keys(S.lines).forEach(push);render();closeSheet();toast(n+' Linien importiert')}catch(x){toast('Keine gültige BioVerde-Sicherung')}};r.readAsText(f)};
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(RO)return toast(t('Archiv ist schreibgeschützt'));if(!confirm(t('Alle aktuellen Daten durch die Sicherung ersetzen?')))return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(d.v!==VER||!d.lines)throw 0;const n=applyData(d);render();closeSheet();toast(n+' '+t('Linien importiert'))}catch(x){toast(t('Keine gültige BioVerde-Sicherung'))}};r.readAsText(f)};
 
-function menu(){openSheet(`<div class="sh"><h2>Menü</h2><button class="ib" data-a="close">✕</button></div><div class="menu">
- <button data-a="pdf">📄 Als PDF exportieren / Drucken</button><button data-a="exp">⬇️ Sicherung herunterladen (.json)</button>
- <button data-a="imp">⬆️ Sicherung importieren</button>${window.__user?`<button data-a="logout">🚪 Abmelden (${esc(who())})</button>`:''}</div><div class="hint">BioVerde Feld-Manager · Version ${APP_V}</div>`)}
 function legend(){const row=(g,o)=>Object.entries(o).map(([k,v])=>`<span class="tag ${g}" style="text-align:center">${k}</span><span>${v}</span>`).join('');
   openSheet(`<div class="sh"><h2>Legende</h2><button class="ib" data-a="close">✕</button></div>
   <h3>Dünger</h3><div class="leg">${row('d',CODES.d)}</div><h3>Nutri Plus</h3><div class="leg">${row('n',CODES.n)}</div><h3>Insek. + Fungi</h3><div class="leg">${row('p',CODES.p)}</div>`)}
-function printView(){const rows=Object.values(S.lines).filter(l=>l.plantings.length||l.treatments.length).sort((a,b)=>zrank(a.zone)-zrank(b.zone)||a.line-b.line);
-  $('#print').innerHTML=`<h1>BioVerde Feld-Manager – Übersicht ${fdy(today())}</h1><table><tr><th>Zone</th><th>Linie</th><th>Pflanze (Anteil)</th><th>Gepflanzt</th><th>Ernte geplant</th><th>Behandlungen</th><th>Notiz</th></tr>`+
-  rows.map(l=>`<tr><td>${l.zone}</td><td>L${l.line}</td><td>${l.plantings.map(p=>esc(p.crop)+' ('+p.share+', '+eff(p)+')').join('<br>')}</td><td>${l.plantings.map(p=>fd(p.plant)).join('<br>')}</td><td>${l.plantings.map(p=>fd(p.harvest)).join('<br>')}</td><td>${l.treatments.map(t=>fd(t.d)+'/'+t.c+(t.n?' ('+esc(t.n)+')':'')).join(', ')}</td><td>${esc(l.note)}</td></tr>`).join('')+'</table>'}
 
 /* ---------- Heft (wie das Papierheft: eine Seite pro Zone) ---------- */
 const fy=i=>i?fd(i)+i.slice(2,4):'';
-const zoneList=()=>[...new Set(Object.values(S.lines).map(l=>l.zone))].sort((a,b)=>zrank(a)-zrank(b));
-function bookRows(z){const o=[];Object.values(S.lines).filter(l=>l.zone==z).sort((a,b)=>a.line-b.line).forEach(l=>{
+const zoneList=()=>[...new Set(Object.values(DS().lines).map(l=>l.zone))].sort((a,b)=>zrank(a)-zrank(b));
+function bookRows(z){const o=[];Object.values(DS().lines).filter(l=>l.zone==z).sort((a,b)=>a.line-b.line).forEach(l=>{
   l.history.forEach(h=>o.push({k:z+'-'+l.line,line:l.line,from:h.plant,to:h.done,crop:h.crop+(h.share&&h.share!='1/1'?' '+h.share:''),tr:h.treatments||[],y:h.yield}));
   if(l.plantings.length)o.push({k:z+'-'+l.line,line:l.line,from:l.plantings[0].plant,crop:l.plantings.map(p=>p.crop+(l.plantings.length>1?' '+p.share:'')).join(', '),tr:l.treatments,cur:1});
   else if(l.treatments.length)o.push({k:z+'-'+l.line,line:l.line,crop:'frei – Vorbereitung',tr:l.treatments,cur:1})});return o}
 /* ---- Suche & Filter im Heft ---- */
+const MONES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const MON=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember'];
 const ALLC={...CODES.d,...CODES.n,...CODES.p};
 let B={q:'',st:'',year:'',zone:'',crop:'',code:'',from:'',to:'',sort:'desc',mode:'zone',more:false};
 const BF=['st','year','zone','crop','code','from','to'];
-function entries(){const o=[];Object.values(S.lines).forEach(l=>{const b={k:l.zone+'-'+l.line,zone:l.zone,line:l.line,note:l.note};
+function entries(){const o=[];Object.values(DS().lines).forEach(l=>{const b={k:l.zone+'-'+l.line,zone:l.zone,line:l.line,note:l.note};
   l.history.forEach(h=>o.push({...b,crop:h.crop,share:h.share,from:h.plant,to:h.done,tr:h.treatments||[],y:h.yield}));
   l.plantings.forEach(p=>o.push({...b,crop:p.crop,share:p.share,from:p.plant,to:'',tr:l.treatments,cur:1,ready:eff(p)=='Erntebereit'}));
   if(!l.plantings.length&&l.treatments.length)o.push({...b,crop:'Vorbereitung (frei)',share:'',from:'',to:'',tr:l.treatments,cur:1,prep:1})});return o}
 const startOf=e=>e.from||e.tr.map(t=>t.d).sort()[0]||'';
-const hayE=e=>' '+['zone '+e.zone,'zone'+e.zone,'z'+e.zone,'l'+e.line,'linie'+e.line,e.crop,e.share,e.y,e.note,e.cur?'läuft':'abgeerntet geerntet',
-  ...e.tr.map(t=>t.c+' '+(ALLC[t.c]||'')+' '+(t.n||'')),...[e.from,e.to,...e.tr.map(t=>t.d)].filter(Boolean).map(d=>fdy(d)+' '+d+' '+MON[+d.slice(5,7)-1])].join(' ').toLowerCase()+' ';
+const hayE=e=>' '+['zone '+e.zone,'zone'+e.zone,'z'+e.zone,'l'+e.line,'linie'+e.line,e.crop,cropDisp(e.crop),e.share,e.y,e.note,e.cur?'läuft':'abgeerntet geerntet',
+  ...e.tr.map(t=>t.c+' '+(ALLC[t.c]||'')+' '+(t.n||'')),...[e.from,e.to,...e.tr.map(t=>t.d)].filter(Boolean).map(d=>fdy(d)+' '+d+' '+MON[+d.slice(5,7)-1]+' '+MONES[+d.slice(5,7)-1])].join(' ').toLowerCase()+' ';
 function matchQ(e,q){return qhit(hayE(e),q)}
 
 function filt(e){
@@ -466,7 +528,7 @@ function ecard(e){const tg=e.tr.map(t=>`<span class="tag ${grp(t.c)}">${t.c} ${f
 function pageHtml(dir){const zs=zoneList();if(!zs.includes(BZ))BZ=zs[0];const rows=bookRows(BZ);
   const c=(r,g)=>r.tr.filter(t=>grp(t.c)==g).map(t=>fd(t.d)+'/'+t.c+(t.n?' '+esc(t.n):'')).join('<br>');
   return`<div class="pager"><button class="ib" data-a="flip" data-k="-1" aria-label="Vorherige Seite">‹</button><select id="bz" aria-label="Zone">${zs.map(z=>`<option value="${z}" ${z==BZ?'selected':''}>Zone ${z} · Seite ${zs.indexOf(z)+1} von ${zs.length}</option>`).join('')}</select><button class="ib" data-a="flip" data-k="1" aria-label="Nächste Seite">›</button></div>
-  <div class="paper ${dir?(dir>0?'flip-r':'flip-l'):''}">${rows.length?`<table class="hf"><tr><th>Linie</th><th>Ein / Ernte</th><th>Pflanze</th><th>Dünger</th><th>Nutri Plus</th><th>Pflanzenschutz</th></tr>`+rows.map(r=>`<tr class="${r.cur?'cur':''}" data-a="open" data-k="${r.k}"><td><b>L${r.line}</b></td><td>${fy(r.from)}<br>${r.cur?'<small>läuft</small>':fy(r.to)+' ✓'}</td><td><b>${esc(r.crop)}</b>${r.y?'<small>Ertrag '+esc(r.y)+'</small>':''}</td><td>${c(r,'d')}</td><td>${c(r,'n')}</td><td>${c(r,'p')}</td></tr>`).join('')+'</table>':'<div class="empty">Auf dieser Seite gibt es noch keine Einträge.</div>'}</div>
+  <div class="paper ${dir?(dir>0?'flip-r':'flip-l'):''}">${rows.length?`<table class="hf"><thead><tr><th>Linie</th><th>Ein / Ernte</th><th>Pflanze</th><th>Dünger</th><th>Nutri Plus</th><th>Pflanzenschutz</th></tr></thead><tbody>`+rows.map(r=>`<tr class="${r.cur?'cur':''}" data-a="open" data-k="${r.k}"><td><b>L${r.line}</b></td><td data-l="Ein / Ernte">${fy(r.from)}<br>${r.cur?'<small>läuft</small>':fy(r.to)+' ✓'}</td><td><b>${esc(r.crop)}</b>${r.y?'<small>Ertrag '+esc(r.y)+'</small>':''}</td><td data-l="Dünger">${c(r,'d')}</td><td data-l="Nutri Plus">${c(r,'n')}</td><td data-l="Pflanzenschutz">${c(r,'p')}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">Auf dieser Seite gibt es noch keine Einträge.</div>'}</div>
   <div class="hint">Wischen zum Blättern · Zeile antippen zum Bearbeiten</div>`}
 function renderBookBody(dir){
   if(B.mode=='zone'&&!BF.some(k=>B[k])&&!B.q.trim())return $('#br').innerHTML=pageHtml(dir);
@@ -490,7 +552,7 @@ function renderBook(dir){
   renderBookBody(dir)}
 function flip(d){const zs=zoneList();BZ=zs[(zs.indexOf(BZ)+d+zs.length)%zs.length];renderBook(d)}
 document.addEventListener('change',e=>{if(e.target.id=='bz'){BZ=e.target.value;renderBook()}const f=e.target.dataset&&e.target.dataset.bf;if(f){B[f]=e.target.value;renderBook()}});
-document.addEventListener('input',e=>{if(e.target.id=='bq'){B.q=e.target.value;renderBookBody()}});
+document.addEventListener('input',e=>{if(e.target.id=='bq'){B.q=e.target.value;renderBookBody()}if(e.target.id=='nq'){NF.q=e.target.value;nListR()}});
 document.addEventListener('touchend',e=>{if(V!='book'||!e.target.closest('.paper'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>90&&Math.abs(dy)<40)flip(dx<0?1:-1)});
 
 /* ---------- Statistik ---------- */
@@ -514,7 +576,7 @@ function bars(ms,ser){const mx=Math.max(1,...ser.flatMap(x=>ms.map(m=>x.m[m]||0)
 function renderStats(){
   const all=entries(),E0=all.filter(e=>!e.prep),thisY=today().slice(0,4),inY=e=>!SY||yearsOf(e).includes(SY)||(e.cur&&SY==thisY),E=E0.filter(inY);
   const yrs=[...new Set(all.flatMap(yearsOf))].sort().reverse();
-  const lines=Object.values(S.lines),st0={free:0,busy:0,ready:0};lines.forEach(l=>st0[st(l)]++);
+  const lines=Object.values(DS().lines),st0={free:0,busy:0,ready:0};lines.forEach(l=>st0[st(l)]++);
   const ev={p:new Set(),h:new Set(),t:new Set()};
   all.forEach(e=>{if(e.from&&!e.prep)ev.p.add(e.k+'|'+e.crop+'|'+e.from);if(e.to)ev.h.add(e.k+'|'+e.crop+'|'+e.to);e.tr.forEach(t=>ev.t.add(e.k+'|'+t.c+'|'+t.d+'|'+(t.n||'')))});
   const yOk=d=>!SY||d.slice(0,4)==SY;
@@ -573,8 +635,712 @@ function renderStats(){
     setTimeout(rm,2000)};
   i.addEventListener('click',go);
   Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(()=>{if(done)return;i.classList.remove('wait');t=setTimeout(go,5700)})})();
-addEventListener('error',()=>toast('Unerwarteter Fehler – bitte Seite neu laden'));
+/* ---------- Sprache: Deutsch (Original) / Español (nach Geräte-Sprache) ---------- */
+const LANG=(()=>{try{const m=localStorage.bv_lang;if(m==='de'||m==='es')return m}catch(e){}return /^es/i.test(navigator.language||'')?'es':'de'})();
+document.documentElement.lang=LANG;
+const CROPES={'Grüner Salat / Salatgrün':'Lechuga verde','Eisbergsalat':'Lechuga iceberg','Rucola':'Rúcula','Mangold':'Acelga','Grünkohl':'Col rizada (kale)','Brokkoli':'Brócoli','Blumenkohl':'Coliflor','Weißkohl':'Repollo blanco','Rotkohl':'Col lombarda','Kohlrabi':'Colinabo','Radieschen':'Rábano','Frühlingszwiebel':'Cebolleta','Sellerie':'Apio','Maniok':'Yuca (mandioca)','Tomate':'Tomate','Gurke':'Pepino','Zucchini':'Calabacín','Aubergine':'Berenjena','Paprika':'Pimiento','Chili':'Chile','Wassermelone':'Sandía','Kürbis':'Calabaza','Basilikum':'Albahaca','Petersilie':'Perejil','Koriander':'Cilantro','Dill':'Eneldo','Minze':'Menta','Rosmarin':'Romero','Thymian':'Tomillo','Oregano':'Orégano','Hibiskus':'Hibisco','Mais':'Maíz','Salat':'Lechuga'};
+const CROPES_REV=Object.fromEntries(Object.entries(CROPES).map(([d,e])=>[e.toLowerCase(),d]));
+const DICT=`Feld-Manager · Anmeldung für Mitarbeiter|Gestor de campo · Acceso para empleados
+BioVerde Feld-Manager|BioVerde Gestor de campo
+Feld-Manager|Gestor de campo
+Anzucht-Zeilen|filas de semillero
+Anbau · Pflege · Dokumentation|Cultivo · Cuidado · Documentación
+Tippen zum Überspringen|Toca para saltar
+Lokal|Local
+Cloud ✓|Nube ✓
+Offline|Sin conexión
+Sync …|Sincronizando …
+Legende|Leyenda
+Menü|Menú
+Felder|Campos
+Anzucht|Semillero
+Heft drucken / PDF|Imprimir cuaderno / PDF
+Heft|Cuaderno
+Statistik|Estadísticas
+Alle Jahre|Todos los años
+Alle Einträge|Todas las entradas
+Alle Filter zurücksetzen|Restablecer todos los filtros
+Alle Zonen – je Zone eine Seite|Todas las zonas – una página por zona
+Alle aktuellen Daten durch die Sicherung ersetzen?|¿Reemplazar todos los datos actuales por la copia?
+Alle aktuellen Daten durch diese Sicherung ersetzen?|¿Reemplazar todos los datos actuales por esta copia?
+Alles (nur Excel, mehrere Blätter)|Todo (solo Excel, varias hojas)
+Alle|Todos
+Belegt|Ocupadas
+Frei / Bereit|Libres / Listas
+Erntebereit|Lista para cosechar
+erntebereit|lista para cosechar
+Frei|Libre
+frei · bereit zum Bepflanzen|libre · lista para plantar
+frei · zuletzt|libre · último
+m frei|m libres
+frei|libre
+belegt|ocupadas
+Zone|Zona
+Linien gesamt|Líneas en total
+Linien|Líneas
+Linie|Línea
+von|de
+gepflanzt|plantado
+noch nicht gedüngt (seit|aún sin abonar (desde hace
+noch|aún
+Bepflanzung|Cultivo
+Letzter Durchgang|Último ciclo
+Durchgänge nach Gemüse|Ciclos por hortaliza
+abgeschlossene Durchgänge|ciclos completados
+Durchgänge|Ciclos
+Durchgang|Ciclo
+Durchg.|Ciclos
+Geerntet / Abräumen|Cosechado / Despejar
+Geerntet – ins Heft archiviert|Cosechado – archivado en el cuaderno
+Bearbeiten|Editar
++ Pflanzung hinzufügen|+ Añadir cultivo
+Gemüseart|Hortaliza
+Gemüsearten|Tipos de hortalizas
+Gemüse|Hortaliza
+Bitte wählen …|Seleccionar …
+Andere …|Otro …
+Andere Kultur|Otro cultivo
+Name der Kultur|Nombre del cultivo
+Anteil der Linie|Proporción de la línea
+Anteil|Proporción
+Pflanzdatum|Fecha de plantación
+Ernte geplant|Cosecha prevista
+Status|Estado
+Wächst|Creciendo
+Bepflanzen|Plantar
+Dünger|Abono
+Nutri Plus|Nutri Plus
+Pflanzenschutz (Insek. / Fungi)|Protección vegetal (insect. / fung.)
+Pflanzenschutz|Protección vegetal
+Insek. + Fungi|Insect. + Fung.
+Bemerkung|Observaciones
+Notiz …|Nota …
+Notiz / Dosis|Nota / dosis
+Notizen|Notas
+Notiz|Nota
+Diktieren|Dictar
+Ich höre zu …|Escuchando …
+Diktieren wird in diesem Browser nicht unterstützt.|Dictar no es compatible con este navegador.
+Historie der Linie|Historial de la línea
+Noch keine Einträge.|Aún no hay entradas.
+Im Heft ansehen|Ver en el cuaderno
+Diese Linie ist frei und bereit.|Esta línea está libre y lista.
+Tippe auf einen Button – das heutige Datum wird automatisch gesetzt.|Toca un botón: la fecha de hoy se registra automáticamente.
+keine Behandlung notiert|ningún tratamiento anotado
+Ertrag (optional)|Rendimiento (opcional)
+Ertrag nach Gemüse|Rendimiento por hortaliza
+Ertrag gesamt|Rendimiento total
+Ertrag|Rendimiento
+Hühnermist|Gallinaza
+Stickstoff|Nitrógeno
+Kalium|Potasio
+Kompost|Compost
+Andere|Otro
+Magnesium|Magnesio
+Eisen|Hierro
+Kalk|Cal
+Neem|Neem
+Schwefel|Azufre
+Kupfer|Cobre
+Blattgemüse & Salate|Hortalizas de hoja y ensaladas
+Kohlgemüse|Coles
+Wurzel-, Zwiebel- & Knollengemüse|Raíces, bulbos y tubérculos
+Fruchtgemüse|Hortalizas de fruto
+Kräuter & weitere Kulturen|Hierbas y otros cultivos
+Seiten|Páginas
+Zwiebeln, Hühnermist, Zone 5, August …|Cebolla, gallinaza, zona 5, agosto …
+Zone 1B, L5, Tomate, Notiz …|Zona 1B, L5, tomate, nota …
+Läuft|En curso
+läuft|en curso
+Abgeerntet|Cosechado
+geerntet|cosechado
+Mehr Filter|Más filtros
+Pflanze|Cultivo
+Behandlung|Tratamiento
+Sortierung|Orden
+Neueste zuerst|Más recientes primero
+Älteste zuerst|Más antiguos primero
+Von|Desde
+Bis|Hasta
+Vorherige Seite|Página anterior
+Nächste Seite|Página siguiente
+Seite|Página
+Ein / Ernte|Siembra / Cosecha
+Wischen zum Blättern · Zeile antippen zum Bearbeiten|Desliza para pasar página · toca una fila para editar
+Einträge|entradas
+Eintrag|entrada
+Tage bis zur Ernte|días hasta la cosecha
+Tage bis Auspflanzung|Días hasta el trasplante
+Tage|días
+Tagen gepflanzt)|días de plantado)
+Tagen|días
+Keine Einträge gefunden.|No se encontraron entradas.
+Passe Suche oder Filter an.|Ajusta la búsqueda o los filtros.
+ohne Pflanzdatum|sin fecha de plantación
+Auf dieser Seite gibt es noch keine Einträge.|Aún no hay entradas en esta página.
+Auf den Feldern nichts gefunden.|No se encontró nada en los campos.
+Vergangene Durchgänge findest du im Heft.|Los ciclos anteriores están en el cuaderno.
+vergangene|anteriores
+im Heft ansehen|ver en el cuaderno
+zu|sobre
+Jan|Ene
+Mär|Mar
+Apr|Abr
+Mai|May
+Aug|Ago
+Okt|Oct
+Dez|Dic
+Gesamt|Total
+Beetfläche|Superficie de bancales
+lfd. m|m lineales
+Auslastung|Ocupación
+laufende Pflanzungen bleiben im Archiv als „läuft“ gespeichert.|cultivos en curso se guardan en el archivo como «en curso».
+laufende Pflanzungen|cultivos en curso
+aktuell bepflanzt|plantado actualmente
+Behandlungen je Durchgang|Tratamientos por ciclo
+Behandlungen nach Kategorie|Tratamientos por categoría
+Behandlungen nach Mittel|Tratamientos por producto
+Behandlungen|Tratamientos
+Behandl.|Trat.
+Pflanzungen|Plantaciones
+Ernten|Cosechas
+Ernte in|Cosecha en
+Ernte|Cosecha
+Aufmerksamkeit|Atención
+Düngehinweis: laufende Pflanzung ohne Dünger seit mehr als 21 Tagen.|Aviso de abonado: cultivo en curso sin abono desde hace más de 21 días.
+letzte Düngung vor|último abonado hace
+Aktivität pro Monat|Actividad por mes
+Linienstatus jetzt|Estado de las líneas ahora
+Aktuell auf dem Feld (Fläche)|Actualmente en el campo (superficie)
+Fläche m²|Superficie m²
+Pflanzenfamilien (Fruchtfolge)|Familias botánicas (rotación de cultivos)
+Kulturen im Detail|Cultivos en detalle
+Aktiv|Activos
+Ø Dauer bis Ernte|Ø duración hasta la cosecha
+Ø Tage bis Ernte|Ø días hasta la cosecha
+Ø Tage|Ø días
+Betriebsstruktur|Estructura de la finca
+Länge|Longitud
+Belegung nach Zone|Ocupación por zona
+Noch keine Daten.|Aún no hay datos.
+Keine Daten zum Drucken|No hay datos para imprimir
+Keine Daten zum Exportieren|No hay datos para exportar
+Keine Daten|Sin datos
+Kreuzblütler|Crucíferas
+Nachtschattengewächse|Solanáceas
+Kürbisgewächse|Cucurbitáceas
+Korbblütler|Compuestas
+Lauchgewächse|Aliáceas
+Doldenblütler|Umbelíferas
+Fuchsschwanzgewächse|Amarantáceas
+Lippenblütler|Labiadas
+Süßgräser|Gramíneas
+Malvengewächse|Malváceas
+Wolfsmilchgewächse|Euforbiáceas
+Sonstige|Otras
+Fruchtwechsel: Auf dieser Linie stand zuletzt|Rotación: en esta línea estaba antes
+Gleiche Familie besser erst nach 3 Jahren.|Mejor repetir la misma familia después de 3 años.
+Kultur, Sorte, Plastik-Nr., Notiz …|Hortaliza, especie, nº plástico, nota …
+Sorte / Marke / Genetik|Especie / marca / genética
+Kultur|Hortaliza
+Plastik-Nr. muss zwischen 1 und 100 liegen|El nº de plástico debe estar entre 1 y 100
+Plastik-Nr.|Nº plástico
+Samen (Anzahl)|Nº semillas
+Plastiks belegt|plásticos ocupados
+Plastik-Übersicht 1–100|Resumen de plásticos 1–100
+Hochzahl = mehrfach belegt · Tippen filtert die Tabelle|El número pequeño = ocupado varias veces · Tocar filtra la tabla
+Info: Plastik|Info: plástico
+ist auch belegt mit|también está ocupado con
+Plastik|Plástico
+Samen nach Kultur (in Anzucht)|Semillas por cultivo (en semillero)
+Samen|Semillas
+Aussaat liegt nach dem Auspflanzdatum|La siembra es posterior al trasplante
+Auspflanzdatum liegt vor der Aussaat|La fecha de trasplante es anterior a la siembra
+Aussaat|Fecha de siembra
+Ausgepflanzt heute|Trasplantado hoy
+Ausgepflanzt|Trasplantado
+Zeile löschen|Eliminar fila
+Zeile wirklich löschen?|¿Eliminar la fila?
+Keine Zeilen.|Sin filas.
++ Neue Zeile|+ Nueva fila
+In Anzucht|En semillero
+in Anzucht|en semillero
+Abbrechen|Cancelar
+Löschen|Eliminar
+Datum|Fecha
+Erntedatum|Fecha de cosecha
+Eingetragen von|Registrado por
+Ernte abschließen:|Finalizar cosecha:
+Pflanzung bearbeiten:|Editar cultivo:
+Dosis / Menge / Details (optional)|Dosis / cantidad / detalles (opcional)
+z. B. 12 kg oder 8 Kisten|p. ej. 12 kg u 8 cajas
+wurde heute schon eingetragen. Trotzdem nochmal?|ya se registró hoy. ¿Registrar otra vez?
+Pflanzung löschen?|¿Eliminar el cultivo?
+(Es entsteht kein Eintrag im Heft)|(No se crea ninguna entrada en el cuaderno)
+Bitte eine Gemüseart wählen|Selecciona una hortaliza
+Pflanzdatum fehlt|Falta la fecha de plantación
+Erntedatum liegt vor dem Pflanzdatum|La fecha de cosecha es anterior a la plantación
+Die Anteile übersteigen die Linie|Las proporciones superan la línea
+Die Linie ist schon voll belegt – Anteil anpassen|La línea ya está llena: ajusta la proporción
+Bepflanzt – im Heft eingetragen|Plantado – anotado en el cuaderno
+E-Mail oder Passwort falsch.|Correo o contraseña incorrectos.
+Bitte eine gültige E-Mail eingeben.|Introduce un correo válido.
+Zu viele Versuche – bitte später erneut probieren.|Demasiados intentos; inténtalo más tarde.
+Keine Internetverbindung.|Sin conexión a Internet.
+Anmeldung fehlgeschlagen.|Error al iniciar sesión.
+Keine Berechtigung – bitte neu anmelden|Sin permiso: inicia sesión de nuevo
+E-Mail|Correo electrónico
+Passwort|Contraseña
+Anmelden|Iniciar sesión
+Abmelden? Die Daten bleiben in der Cloud, werden aber von diesem Gerät entfernt.|¿Cerrar sesión? Los datos permanecen en la nube, pero se eliminan de este dispositivo.
+Abmelden|Cerrar sesión
+Speicher voll – bitte Sicherung herunterladen|Memoria llena: descarga una copia de seguridad
+Unerwarteter Fehler – bitte Seite neu laden|Error inesperado: recarga la página
+Keine gültige BioVerde-Sicherung|Copia de BioVerde no válida
+Linien importiert|líneas importadas
+Linien wiederhergestellt|líneas restauradas
+Export Excel / CSV|Exportar Excel / CSV
+Jahresabschluss|Cierre del año
+Jahresarchive|Archivos anuales
+Automatische Sicherungen|Copias de seguridad automáticas
+Sicherung herunterladen (.json)|Descargar copia (.json)
+Sicherung importieren|Importar copia
+Version|Versión
+Umfang|Alcance
+Aktuelle Heft-Seite|Página actual del cuaderno
+Anzucht-Tabelle|Tabla de semillero
+Jahr|Año
+Drucken / Als PDF speichern|Imprimir / Guardar como PDF
+Im Druckdialog „Als PDF speichern“ bzw. „Als PDF sichern“ wählen. Querformat A4 ist voreingestellt.|En el cuadro de impresión elige «Guardar como PDF». El formato A4 horizontal ya está preconfigurado.
+Drucken wird nicht unterstützt|Imprimir no es compatible
+Daten|Datos
+Format|Formato
+Herunterladen|Descargar
+CSV (Excel-kompatibel)|CSV (compatible con Excel)
+CSV: bitte einen einzelnen Datensatz wählen|CSV: elige un solo conjunto de datos
+Zusammenfassung je Kultur|Resumen por cultivo
+Zusammenfassung|Resumen
+Excel-Modul nicht ladbar (Internet nötig) – bitte CSV wählen|No se pudo cargar el módulo de Excel (requiere Internet): elige CSV
+Download fehlgeschlagen|Error en la descarga
+Kürzel|Abreviatura
+Mittel|Producto
+Kategorie|Categoría
+Das Jahr wird als|El año se guarda como
+unveränderbare Kopie|copia inalterable
+samt Prüfsumme im Archiv gesichert. Das Archiv kann nicht mehr geändert oder gelöscht werden. Der laufende Betrieb geht normal weiter.|con suma de verificación en el archivo. El archivo ya no se puede modificar ni eliminar. La operación diaria continúa con normalidad.
+Zur Bestätigung das Jahr eintippen|Escribe el año para confirmar
+Ohne Cloud-Verbindung wird das Archiv nur auf diesem Gerät gespeichert.|Sin conexión a la nube, el archivo solo se guarda en este dispositivo.
+Jahr abschließen & archivieren|Cerrar año y archivar
+Jahr abschließen und unveränderbar archivieren?|¿Cerrar el año y archivarlo de forma inalterable?
+Bitte das Jahr zur Bestätigung eintippen|Escribe el año para confirmar
+Für den Jahresabschluss ist eine Internetverbindung nötig|El cierre del año requiere conexión a Internet
+Archiv gespeichert|Archivo guardado
+Archiv zu groß|Archivo demasiado grande
+Archivierung fehlgeschlagen|Error al archivar
+Archiv ist schreibgeschützt|El archivo es de solo lectura
+Archiv konnte nicht geladen werden|No se pudo cargar el archivo
+Archiv wird geladen …|Cargando archivo …
+Archiv(e). Es wird eine neue Version angelegt, das alte bleibt unverändert.|archivo(s). Se creará una nueva versión; el anterior permanece sin cambios.
+gibt es schon|ya hay
+Für|Para
+Noch kein Jahr abgeschlossen.|Aún no se ha cerrado ningún año.
+Abgeschlossen|Cerrado el
+von lokal|por local
+Prüfsumme stimmt – Archiv unverändert|La suma de verificación coincide: archivo sin cambios
+Prüfsumme weicht ab!|¡La suma de verificación no coincide!
+Prüfsumme|Suma de verificación
+Prüfung nicht möglich|Verificación no posible
+Prüfe …|Verificando …
+Prüfen|Verificar
+Archiv|Archivo
+Stand|Estado a
+schreibgeschützt|solo lectura
+Beenden|Cerrar
+gesperrt|bloqueado
+Ansehen|Ver
+Lokal täglich (letzte 3) und in der Cloud wöchentlich (letzte 12) – automatisch beim Öffnen der App.|Local a diario (últimas 3) y en la nube cada semana (últimas 12): automáticamente al abrir la app.
+Jetzt Sicherung erstellen|Crear copia ahora
+Sicherung läuft …|Creando copia …
+Sicherung erstellt|Copia creada
+Keine Cloud-Sicherungen.|No hay copias en la nube.
+Noch keine lokale Sicherung.|Aún no hay copia local.
+Dieses Gerät|Este dispositivo
+Cloud|Nube
+Wiederherstellen|Restaurar
+Wiederherstellung fehlgeschlagen|Error al restaurar
+Neue Anzucht-Zeile|Nueva fila de semillero
+Zeile bearbeiten|Editar fila
+Speichern & nächste|Guardar y siguiente
+Speichern|Guardar
+Gespeichert|Guardado
+Heute|Hoy
+Gestern|Ayer
+Leeren|Vaciar
+Frei:|Libres:
+Ausgepflanzt (leer = noch in Anzucht)|Trasplantado (vacío = aún en semillero)
+z. B. Lica, Blackrock|p. ej. Lica, Blackrock
+Bitte eine Kultur wählen|Selecciona un cultivo
+Aussaat-Datum fehlt|Falta la fecha de siembra
+gesät|sembrado
+Noch keine Zeilen.|Aún no hay filas.
+Tippe unten auf + um die erste Aussaat einzutragen.|Toca + abajo para registrar la primera siembra.
+Hochzahl = mehrfach belegt · Tippen filtert die Liste|El número pequeño = ocupado varias veces · Tocar filtra la lista
+Neue Zeile|Nueva fila
+Tutorial starten|Iniciar tutorial
+Legende|Leyenda
+Seite|Página
+`;
+let TRM=null,TRR=null;
+if(LANG=='es'){TRM={};DICT.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0)TRM[l.slice(0,i)]=l.slice(i+1)});Object.entries(CROPES).forEach(([d,e])=>{TRM[d]=e});
+  const ks=Object.keys(TRM).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  TRR=new RegExp('(^|[^\\p{L}])('+ks.join('|')+')(?![\\p{L}])','gu')}
+const t=s=>{if(!TRM||!s)return s;return String(s).replace(TRR,(m,p,k,off,str)=>{let v=TRM[k];if(off>0&&/^[A-ZÄÖÜ]/.test(k)&&/^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]/.test(v)){const b=(str.slice(0,off)+p).trim();if(b&&/[\p{L}\p{N}]/u.test(b)&&!/[.:!?–—·]$/.test(b))v=v[0].toLowerCase()+v.slice(1)}return p+v})};
+const TRSKIP=new Set(['SCRIPT','STYLE','TEXTAREA']);
+function trText(n){if(!TRM||!n.nodeValue||!n.nodeValue.trim())return;const p=n.parentNode;if(p&&(TRSKIP.has(p.tagName)||(p.closest&&p.closest('[data-nt]'))))return;const v=t(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+function trAttrs(e){['placeholder','title','aria-label','label','data-l'].forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v){const w=t(v);if(w!==v)e.setAttribute(a,w)}})}
+function trNode(n){if(!TRM)return;if(n.nodeType==3)return trText(n);if(n.nodeType!=1||n.hasAttribute('data-nt'))return;trAttrs(n);if(TRSKIP.has(n.tagName))return;for(const c of n.childNodes)trNode(c)}
+if(TRM){new MutationObserver(ms=>{for(const m of ms){if(m.type=='childList')m.addedNodes.forEach(trNode);else if(m.type=='characterData')trText(m.target);else if(m.type=='attributes')trAttrs(m.target)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','label','data-l']});document.title=t(document.title);trNode(document.body)}
+/* ====== Zusatzfunktionen: Anzucht, Export, Druck, Jahresabschluss, Sicherungen ====== */
+const uid=()=>Math.random().toString(36).slice(2,10);
+const isoOf=ts=>new Date(ts-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const hhmm=ts=>new Date(ts).toTimeString().slice(0,5);
+const DL=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+async function sha(str){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
+async function gz(str){if(!window.CompressionStream)return{z:0,d:str};const buf=await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let bin='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return{z:1,d:btoa(bin)}}
+async function ungz(o){if(!o.z)return o.d;const bin=atob(o.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+
+/* Schreibgeschützte Archivansicht: DS() liefert Live-Daten oder Archiv */
+let RO=false,ARD=null,ARID=null,AR={};try{AR=JSON.parse(localStorage.bv2_arch||'{}')}catch(e){}
+const DS=()=>RO&&ARD?ARD:S;
+const persistAr=()=>{try{localStorage.bv2_arch=JSON.stringify(AR)}catch(e){}};
+const WR=new Set(['tr','edtr','edpl','addpl','harvest','mic','nadd','ndel','nout','nedit','nsave','nsave2']);
+const inYear=(e,y)=>!y||[e.from,e.to,...e.tr.map(x=>x.d)].filter(Boolean).some(d=>d.slice(0,4)==y)||(e.cur&&y==today().slice(0,4));
+const nrows=()=>Object.values(DS().nursery||{}).filter(r=>!r.del);
+const numOf=v=>{const m=String(v||'').match(/\d+/);return m?+m[0]:0};
+const allYears=()=>[...new Set([...entries().flatMap(yearsOf),...nrows().flatMap(r=>[r.sown,r.out]).filter(Boolean).map(d=>d.slice(0,4))])].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
+
+/* ---------- Anzucht ---------- */
+const NF={q:'',st:'',year:'',tray:'',gridOpen:false};
+const cropDisp=c=>LANG=='es'&&CROPES[c]?CROPES[c]:c;
+const cropKey=v=>{v=(v||'').trim();if(LANG=='es'){const k=CROPES_REV[v.toLowerCase()];if(k)return k}return v};
+function nmatch(r){if(NF.st=='act'&&r.out)return false;if(NF.st=='out'&&!r.out)return false;
+  if(NF.year&&![r.sown,r.out].filter(Boolean).some(d=>d.slice(0,4)==NF.year))return false;
+  if(NF.tray&&String(r.tray)!=String(NF.tray))return false;
+  if(NF.q.trim()){const h=(' '+[r.crop,cropDisp(r.crop),r.variety,r.tray,r.seeds,r.note,fdy(r.sown),fdy(r.out)].join(' ')+' ').toLowerCase();return NF.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>h.includes(w))}
+  return true}
+const lastVars=crop=>[...new Set(nrows().filter(r=>r.crop==crop&&r.variety).sort((a,b)=>(b.u||0)-(a.u||0)).map(r=>r.variety))].slice(0,6);
+const freeTrays=()=>{const used=new Set(nrows().filter(r=>!r.out).map(r=>+r.tray));const f=[];for(let i=1;i<=100&&f.length<8;i++)if(!used.has(i))f.push(i);return f};
+const dSince=d=>d?Math.max(0,Math.round((new Date(today())-new Date(d))/864e5)):0;
+function nRow(r){const act=!r.out,sub=[r.seeds?esc(r.seeds)+' Samen':'',r.sown?'gesät '+fd(r.sown):''].filter(Boolean).join(' · ');
+  return`<div class="nrow ${act?'':'dn'}"><button class="nmain" data-a="nedit" data-k="${r.id}"><span class="ntray"><small>Plastik</small>${r.tray===''||r.tray==null?'–':esc(r.tray)}</span><span class="nmid"><b>${esc(cropDisp(r.crop)||'–')}</b>${r.variety?`<i>${esc(r.variety)}</i>`:''}<span class="ns">${sub}</span>${r.note?`<span class="ns">📝 ${esc(r.note)}</span>`:''}</span><span class="nst">${act?(r.sown?`<b>${dSince(r.sown)}</b><small>Tage</small>`:''):`<b>✓</b><small>${fd(r.out)}</small>`}</span></button>${act&&!RO?`<button class="nok" data-a="nout" data-k="${r.id}" aria-label="Ausgepflanzt heute">✓</button>`:''}</div>`}
+function nHead(){const R=nrows(),act=R.filter(r=>!r.out),tc={};act.forEach(r=>{const n=+r.tray;if(n>=1&&n<=100)tc[n]=(tc[n]||0)+1});
+  const seeds=act.reduce((a,r)=>a+numOf(r.seeds),0);
+  const grid=Array.from({length:100},(_,i)=>{const n=i+1,c=tc[n]||0;return`<button class="tr${c?' on':''}${NF.tray==n?' sel':''}" data-a="ntray" data-k="${n}">${n}${c>1?'<sup>'+c+'</sup>':''}</button>`}).join('');
+  return`<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><b>${act.length}</b><span>in Anzucht</span></div><div class="kpi"><b>${fmt(seeds)}</b><span>Samen</span></div><div class="kpi"><b>${Object.keys(tc).length}/100</b><span>Plastiks belegt</span></div></div>
+  <details class="nd" ${NF.gridOpen?'open':''}><summary>Plastik-Übersicht 1–100</summary><div class="tg">${grid}</div><div class="hint" style="margin:6px 0 0">Hochzahl = mehrfach belegt · Tippen filtert die Liste</div></details>`}
+const nHeadR=()=>{const e=$('#nh');if(e)e.innerHTML=nHead()};
+function nListR(){const e=$('#nz');if(!e)return;const R=nrows().filter(nmatch).sort((a,b)=>(b.sown||'').localeCompare(a.sown||'')||(b.u||0)-(a.u||0)),A=R.filter(r=>!r.out),D=R.filter(r=>r.out);
+  e.innerHTML=(A.length?`<h3>In Anzucht · ${A.length}</h3>${A.map(nRow).join('')}`:'')+(D.length?`<h3>Ausgepflanzt · ${D.length}</h3>${D.map(nRow).join('')}`:'')||'<div class="empty">Noch keine Zeilen.<br>Tippe unten auf + um die erste Aussaat einzutragen.</div>';
+  const sm={};nrows().filter(r=>!r.out).forEach(r=>{if(r.crop)sm[cropDisp(r.crop)]=(sm[cropDisp(r.crop)]||0)+numOf(r.seeds)});$('#nd').innerHTML=donut('Samen nach Kultur (in Anzucht)',topN(sm),'Samen')}
+function renderNursery(){
+  const yrs=[...new Set(nrows().flatMap(r=>[r.sown,r.out]).filter(Boolean).map(d=>d.slice(0,4)))].sort().reverse();
+  const ch=(f,k,tx)=>`<button class="chip ${NF[f]==k?'on':''}" data-a="nset" data-f="${f}" data-k="${k}">${tx}</button>`;
+  $('#list').innerHTML=`<div class="bs"><input id="nq" type="search" placeholder="Kultur, Sorte, Plastik-Nr., Notiz …" value="${esc(NF.q)}" autocomplete="off"></div>
+  <div class="bchips">${ch('st','','Alle')}${ch('st','act','In Anzucht')}${ch('st','out','Ausgepflanzt')}${yrs.map(y=>ch('year',y,y)).join('')}${NF.tray?`<button class="chip on" data-a="ntray" data-k="${NF.tray}">Plastik ${NF.tray} ✕</button>`:''}</div>
+  <div id="nh"></div><div id="nz"></div><div id="nd"></div>`;
+  nHeadR();nListR()}
+/* Formular: Neue Zeile / Zeile bearbeiten */
+let NFORM=null;
+function nFormAux(){const sel=$('#nf_crop');if(!sel)return;const crop=sel.value=='__o'?cropKey($('#nf_crop2').value):sel.value;
+  const vc=lastVars(crop),ft=freeTrays();
+  $('#nf_varc').innerHTML=vc.map(v=>`<button type="button" class="chip" data-a="nchip" data-f="var" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+  $('#nf_trayc').innerHTML=ft.length?`<span class="cl">Frei:</span>`+ft.map(n=>`<button type="button" class="chip" data-a="nchip" data-f="tray" data-v="${n}">${n}</button>`).join(''):''}
+function nForm(id,pre){const r=id?S.nursery[id]:null;NFORM={id:id||null};const v=r||pre||{crop:'',variety:'',tray:'',seeds:'',sown:today(),out:'',note:''};
+  const known=CROPS.includes(v.crop),sel=v.crop?(known?v.crop:'__o'):'';
+  const groups=Object.entries(CROP_GROUPS).map(([g,a])=>`<optgroup label="${g}">${a.map(c=>`<option value="${esc(c)}" ${sel==c?'selected':''}>${c}</option>`).join('')}</optgroup>`).join('');
+  const chip=(f,val,tx)=>`<button type="button" class="chip" data-a="nchip" data-f="${f}" data-v="${val}">${tx}</button>`;
+  openSheet(`<div class="sh"><h2>${r?'Zeile bearbeiten':'Neue Anzucht-Zeile'}</h2><button class="ib" data-a="close">✕</button></div>
+  <div class="nfm">
+   <label>Kultur<select id="nf_crop"><option value="">Bitte wählen …</option>${groups}<option value="__o" ${sel=='__o'?'selected':''}>Andere …</option></select></label>
+   <label id="nf_oth" style="display:${sel=='__o'?'grid':'none'}">Andere Kultur<input id="nf_crop2" value="${sel=='__o'?esc(cropDisp(v.crop)):''}" autocomplete="off"></label>
+   <label>Sorte / Marke / Genetik<input id="nf_var" value="${esc(v.variety)}" placeholder="z. B. Lica, Blackrock" autocomplete="off"></label><div class="cr" id="nf_varc"></div>
+   <label>Plastik-Nr. (1–100)<input id="nf_tray" type="number" inputmode="numeric" min="1" max="100" value="${esc(v.tray)}"></label><div class="cr" id="nf_trayc"></div>
+   <label>Samen (Anzahl)<input id="nf_seeds" inputmode="numeric" value="${esc(v.seeds)}"></label><div class="cr">${[50,72,100,128,200].map(n=>chip('seeds',n,n)).join('')}</div>
+   <label>Aussaat<input id="nf_sown" type="date" value="${v.sown||''}"></label><div class="cr">${chip('sown',0,'Heute')}${chip('sown',-1,'Gestern')}</div>
+   <label>Ausgepflanzt (leer = noch in Anzucht)<input id="nf_out" type="date" value="${v.out||''}"></label><div class="cr">${chip('out',0,'Heute')}${chip('out','','Leeren')}</div>
+   <label>Notizen<input id="nf_note" value="${esc(v.note)}" autocomplete="off"></label>
+   <div class="nbtn"><button class="btn" data-a="nsave">Speichern</button>${r?'':'<button class="btn s" data-a="nsave2">Speichern & nächste</button>'}${r?`<button class="btn s dng" data-a="ndel" data-k="${id}">Zeile löschen</button>`:''}</div></div>`);
+  $('#nf_crop').onchange=e=>{$('#nf_oth').style.display=e.target.value=='__o'?'grid':'none';nFormAux()};$('#nf_crop2').oninput=nFormAux;nFormAux()}
+function nSave(more){
+  const sel=$('#nf_crop').value,crop=(sel=='__o'?cropKey($('#nf_crop2').value):sel).trim(),variety=$('#nf_var').value.trim(),seeds=$('#nf_seeds').value.trim(),sown=$('#nf_sown').value,out=$('#nf_out').value,note=$('#nf_note').value.trim();let tray=$('#nf_tray').value.trim();
+  if(!crop)return toast(t('Bitte eine Kultur wählen'));
+  if(tray!==''){const x=+tray;if(!Number.isInteger(x)||x<1||x>100)return toast(t('Plastik-Nr. muss zwischen 1 und 100 liegen'));tray=x}
+  if(!sown)return toast(t('Aussaat-Datum fehlt'));if(out&&out<sown)return toast(t('Auspflanzdatum liegt vor der Aussaat'));
+  const id=NFORM.id||uid(),old=S.nursery[id]||{};
+  S.nursery[id]={...old,id,crop,variety,tray,seeds,sown,out,note,by:who()||old.by||'',u:Date.now()};persist();pushN(id);
+  const o=tray!==''&&!out?nrows().find(q=>q.id!==id&&!q.out&&q.tray==tray):null;
+  if(more){const nf=freeTrays()[0];nForm(null,{crop,variety,tray:nf===undefined?'':nf,seeds,sown,out:'',note:''});nHeadR();nListR();toast(t('Gespeichert')+' ✓')}
+  else{closeSheet();toast(o?t('Gespeichert')+' · '+t('Info: Plastik')+' '+tray+' '+t('ist auch belegt mit')+' '+cropDisp(o.crop||'?'):t('Gespeichert')+' ✓')}}
+function pushN(id){if(RO||!db||!window.__user||!S.nursery[id])return;const r=S.nursery[id];db.collection('nursery').doc(id).set({json:JSON.stringify(r),u:r.u||0,by:who()}).catch(()=>setSync('offline'))}
+let unsubN=null,unsubA=null;
+function listenN(){if(unsubN)unsubN();let first=1;
+  unsubN=db.collection('nursery').onSnapshot({includeMetadataChanges:true},snap=>{const remote={};
+    snap.docs.forEach(d=>{const x=d.data();remote[d.id]=x.u||0;let r;try{r=JSON.parse(x.json)}catch(e){return}const loc=S.nursery[d.id];if(!loc||(r.u||0)>(loc.u||0))S.nursery[d.id]=r});
+    if(first&&!snap.metadata.fromCache){first=0;Object.entries(S.nursery).forEach(([k,r])=>{if((r.u||0)>(remote[k]===undefined?-1:remote[k]))pushN(k)})}
+    persist();if(V=='nursery'&&!RO)refreshUI()},()=>{})}
+function listenAux(){if(unsubA)unsubA();unsubA=db.collection('archives').onSnapshot(snap=>{snap.docs.forEach(d=>{AR[d.id]=d.data()});persistAr()},()=>{})}
+
+/* ---------- Daten übernehmen (Import / Wiederherstellen) ---------- */
+function applyData(d){const now=Date.now();let n=0;
+  Object.keys(S.lines).forEach(k=>{const o=S.lines[k],x=d.lines&&d.lines[k];S.lines[k]=x?{...mk(o.zone,o.line),...x,u:now}:{...mk(o.zone,o.line),u:now};if(x)n++});
+  const old=S.nursery||{};S.nursery={};Object.entries(d.nursery||{}).forEach(([id,r])=>{S.nursery[id]={...r,u:now}});
+  Object.keys(old).forEach(id=>{if(!S.nursery[id])S.nursery[id]={...old[id],del:true,u:now}});
+  persist();Object.keys(S.lines).forEach(push);Object.keys(S.nursery).forEach(pushN);return n}
+
+/* ---------- Drucken / PDF (Heft-Seiten) ---------- */
+function inRow(r,y){return!y||[r.from,r.to,...r.tr.map(x=>x.d)].filter(Boolean).some(d=>d.slice(0,4)==y)||(r.cur&&y==today().slice(0,4))}
+function printDoc(scope,y){
+  const ds=fdy(isoOf(Date.now())),cell=(r,g)=>r.tr.filter(x=>grp(x.c)==g).map(x=>fd(x.d)+'/'+x.c+(x.n?' '+esc(x.n):'')).join('<br>');
+  const hd=(a)=>`<div class="ph"><b>BioVerde Feld-Manager</b><span>${a}</span><span>${ds}${y?' · '+y:''}${RO&&ARID?' · Archiv':''}</span></div>`;
+  let h='';
+  if(scope=='nursery'){const R=nrows().filter(r=>!y||[r.sown,r.out].filter(Boolean).some(d=>d.slice(0,4)==y)).sort((a,b)=>(a.sown||'').localeCompare(b.sown||''));
+    if(!R.length)return toast(t('Keine Daten zum Drucken'));
+    h=`<section class="pp">${hd('Anzucht')}<table class="pt"><thead><tr><th>Kultur</th><th>Sorte / Marke / Genetik</th><th>Plastik-Nr.</th><th>Samen (Anzahl)</th><th>Aussaat</th><th>Ausgepflanzt</th><th>Notizen</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(cropDisp(r.crop))}</td><td>${esc(r.variety)}</td><td>${esc(r.tray)}</td><td>${esc(r.seeds)}</td><td>${fdy(r.sown)}</td><td>${fdy(r.out)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table></section>`}
+  else{const zs=scope=='page'?[BZ]:zoneList(),pages=zs.map(z=>({z,rows:bookRows(z).filter(r=>inRow(r,y))})).filter(p=>p.rows.length);
+    if(!pages.length)return toast(t('Keine Daten zum Drucken'));
+    h=pages.map((p,i)=>`<section class="pp">${hd('Zone '+p.z+' · '+fm1(lenOf(p.z))+' m')}<table class="pt"><thead><tr><th>Linie</th><th>Ein / Ernte</th><th>Pflanze</th><th>Dünger</th><th>Nutri Plus</th><th>Pflanzenschutz</th></tr></thead><tbody>${p.rows.map(r=>`<tr><td><b>L${r.line}</b></td><td>${fdy(r.from)}<br>${r.cur?'läuft':fdy(r.to)+' ✓'}</td><td><b>${esc(cropDisp(r.crop))}</b>${r.y?'<br>Ertrag '+esc(r.y):''}</td><td>${cell(r,'d')}</td><td>${cell(r,'n')}</td><td>${cell(r,'p')}</td></tr>`).join('')}</tbody></table><div class="pf">Seite ${i+1} / ${pages.length}</div></section>`).join('')}
+  const pr=$('#print');pr.innerHTML=h;if(LANG=='es')trNode(pr);
+  try{window.print()}catch(e){toast(t('Drucken wird nicht unterstützt'))}}
+function pdfSheet(){const ys=allYears();
+  openSheet(`<div class="sh"><h2>Heft drucken / PDF</h2><button class="ib" data-a="close">✕</button></div>
+  <div class="fm"><label class="w">Umfang<select id="po_s"><option value="page">Aktuelle Heft-Seite (Zone ${BZ})</option><option value="all">Alle Zonen – je Zone eine Seite</option><option value="nursery">Anzucht-Tabelle</option></select></label>
+  <label class="w">Jahr<select id="po_y"><option value="">Alle Jahre</option>${ys.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></label>
+  <button class="btn w" data-a="doprint">Drucken / Als PDF speichern</button></div><div class="hint" style="text-align:left;margin-top:12px">Im Druckdialog „Als PDF speichern“ bzw. „Als PDF sichern“ wählen. Querformat A4 ist voreingestellt.</div>`)}
+
+/* ---------- Export Excel / CSV ---------- */
+const XLS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+function dataSets(y){
+  const E=entries().filter(e=>!e.prep&&inYear(e,y)).sort((a,b)=>zrank(a.zone)-zrank(b.zone)||a.line-b.line||(a.from||'').localeCompare(b.from||''));
+  const tf=(e,g)=>e.tr.filter(x=>grp(x.c)==g).map(x=>fdy(x.d)+' '+x.c+(x.n?' ('+x.n+')':'')).join('; ');
+  const K=k=>t(k);
+  const cyc=E.map(e=>({[K('Zone')]:e.zone,[K('Linie')]:e.line,[K('Kultur')]:cropDisp(e.crop),[K('Anteil')]:e.share||'1/1',[K('Fläche m²')]:+(shareF(e.share)*lenOf(e.zone)*BEDW).toFixed(2),[K('Pflanzdatum')]:fdy(e.from),[K('Erntedatum')]:fdy(e.to),[K('Tage')]:days(e)||'',[K('Ertrag')]:e.y||'',[K('Dünger')]:tf(e,'d'),[K('Nutri Plus')]:tf(e,'n'),[K('Pflanzenschutz')]:tf(e,'p'),[K('Status')]:t(e.cur?'Läuft':'Abgeerntet'),[K('Notiz')]:e.note||''}));
+  const seen=new Map();entries().forEach(e=>e.tr.forEach(x=>{if(y&&x.d.slice(0,4)!=y)return;const k=e.k+'|'+x.c+'|'+x.d+'|'+(x.n||'');if(!seen.has(k))seen.set(k,{e,x})}));
+  const tre=[...seen.values()].sort((a,b)=>a.x.d.localeCompare(b.x.d)).map(({e,x})=>({[K('Datum')]:fdy(x.d),[K('Zone')]:e.zone,[K('Linie')]:e.line,[K('Kultur')]:cropDisp(e.crop),[K('Kürzel')]:x.c,[K('Mittel')]:t(ALLC[x.c]||x.c),[K('Kategorie')]:t({d:'Dünger',n:'Nutri Plus',p:'Pflanzenschutz'}[grp(x.c)]),[K('Notiz / Dosis')]:x.n||'',[K('Eingetragen von')]:x.by||''}));
+  const nur=nrows().filter(r=>!y||[r.sown,r.out].filter(Boolean).some(d=>d.slice(0,4)==y)).sort((a,b)=>(a.sown||'').localeCompare(b.sown||'')).map(r=>({[K('Kultur')]:cropDisp(r.crop),[K('Sorte / Marke / Genetik')]:r.variety||'',[K('Plastik-Nr.')]:r.tray,[K('Samen (Anzahl)')]:r.seeds,[K('Aussaat')]:fdy(r.sown),[K('Ausgepflanzt')]:fdy(r.out),[K('Tage bis Auspflanzung')]:r.sown&&r.out?Math.round((new Date(r.out)-new Date(r.sown))/864e5):'',[K('Notizen')]:r.note||'',[K('Eingetragen von')]:r.by||''}));
+  const cm={};E.forEach(e=>{const c=cm[e.crop]=cm[e.crop]||{n:0,h:0,d:[],y:{}};c.n++;if(!e.cur)c.h++;if(days(e))c.d.push(days(e));const p=pY(e.y);if(p)c.y[p.u]=(c.y[p.u]||0)+p.v});
+  const sum=Object.entries(cm).sort((a,b)=>b[1].n-a[1].n).map(([k,c])=>({[K('Kultur')]:cropDisp(k),[K('Durchgänge')]:c.n,[K('Abgeerntet')]:c.h,[K('Ø Tage bis Ernte')]:c.d.length?Math.round(c.d.reduce((a,b)=>a+b)/c.d.length):'',[K('Ertrag')]:Object.entries(c.y).map(([u,v])=>fmt(v)+' '+u).join(', ')}));
+  return{cyc,tre,nur,sum}}
+const csvOf=rows=>{if(!rows.length)return'';const hs=Object.keys(rows[0]),q=v=>{const s=String(v??'');return/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};return'\ufeff'+[hs.map(q).join(';'),...rows.map(r=>hs.map(h=>q(r[h])).join(';'))].join('\r\n')};
+async function doExport(y,kind,fmtx){
+  const D=dataSets(y),tag=(RO&&ARID?'Archiv_':'')+(y||'alle');
+  const L={cyc:['Durchgänge',D.cyc],tre:['Behandlungen',D.tre],nur:['Anzucht',D.nur],sum:['Zusammenfassung',D.sum]};
+  if(fmtx=='csv'){if(kind=='all')return toast(t('CSV: bitte einen einzelnen Datensatz wählen'));const [n,rows]=L[kind];if(!rows.length)return toast(t('Keine Daten zum Exportieren'));
+    DL('BioVerde_'+n+'_'+tag+'.csv',new Blob([csvOf(rows)],{type:'text/csv;charset=utf-8'}));return}
+  try{if(!window.XLSX)await loadScript(XLS)}catch(e){return toast(t('Excel-Modul nicht ladbar (Internet nötig) – bitte CSV wählen'))}
+  const wb=XLSX.utils.book_new();
+  (kind=='all'?Object.values(L):[L[kind]]).forEach(([n,rows])=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{[t('Keine Daten')]:''}]);const ks=Object.keys(rows[0]||{});ws['!cols']=ks.map(k=>({wch:Math.min(42,Math.max(k.length,...rows.slice(0,60).map(r=>String(r[k]??'').length))+2)}));XLSX.utils.book_append_sheet(wb,ws,t(n).slice(0,31))});
+  XLSX.writeFile(wb,'BioVerde_'+tag+'.xlsx')}
+function expSheet(){const ys=allYears();
+  openSheet(`<div class="sh"><h2>Export Excel / CSV</h2><button class="ib" data-a="close">✕</button></div>
+  <div class="fm"><label class="w">Jahr<select id="ex_y"><option value="">Alle Jahre</option>${ys.map(y=>`<option value="${y}" ${RO&&ARID&&AR[ARID]&&AR[ARID].year==y?'selected':''}>${y}</option>`).join('')}</select></label>
+  <label class="w">Daten<select id="ex_k"><option value="all">Alles (nur Excel, mehrere Blätter)</option><option value="cyc">Durchgänge</option><option value="tre">Behandlungen</option><option value="nur">Anzucht</option><option value="sum">Zusammenfassung je Kultur</option></select></label>
+  <label class="w">Format<select id="ex_f"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV (Excel-kompatibel)</option></select></label>
+  <button class="btn w" data-a="doexp">Herunterladen</button></div>`)}
+
+/* ---------- Jahresabschluss + Archiv ---------- */
+function yearStats(y){const E=entries().filter(e=>!e.prep&&inYear(e,y)),T=new Set();entries().forEach(e=>e.tr.forEach(x=>{if(x.d.slice(0,4)==y)T.add(e.k+'|'+x.c+'|'+x.d)}));
+  return{cycles:E.length,harv:E.filter(e=>!e.cur&&(e.to||'').slice(0,4)==y).length,run:E.filter(e=>e.cur).length,treat:T.size,nurs:nrows().filter(r=>[r.sown,r.out].some(d=>d&&d.slice(0,4)==y)).length}}
+function yrSum(y){const s=yearStats(y),ex=Object.keys(AR).filter(k=>AR[k].year==y);
+  return`<div class="sum"><b>${y}</b><div>${s.cycles} Durchgänge · ${s.harv} Ernten · ${s.treat} Behandlungen · ${s.nurs} Anzucht-Zeilen</div>${s.run?`<div style="margin-top:6px;color:var(--warn)">${s.run} laufende Pflanzungen bleiben im Archiv als „läuft“ gespeichert.</div>`:''}${ex.length?`<div style="margin-top:6px;color:var(--mut)">Für ${y} gibt es schon ${ex.length} Archiv(e). Es wird eine neue Version angelegt, das alte bleibt unverändert.</div>`:''}</div>`}
+function yrSheet(){const ys=allYears(),cy=+today().slice(0,4),y0=ys.includes(String(cy-1))?String(cy-1):(ys[0]||String(cy));
+  openSheet(`<div class="sh"><h2>Jahresabschluss</h2><button class="ib" data-a="close">✕</button></div>
+  <p style="font-size:14px;color:var(--mut);margin:0 0 12px">Das Jahr wird als <b>unveränderbare Kopie</b> samt Prüfsumme im Archiv gesichert. Das Archiv kann nicht mehr geändert oder gelöscht werden. Der laufende Betrieb geht normal weiter.</p>
+  <div class="fm"><label class="w">Jahr<select id="yr_y">${(ys.length?ys:[String(cy)]).map(y=>`<option value="${y}" ${y==y0?'selected':''}>${y}</option>`).join('')}</select></label><div class="w" id="yr_s">${yrSum(y0)}</div>
+  <label class="w">Zur Bestätigung das Jahr eintippen<input id="yr_c" inputmode="numeric" autocomplete="off" placeholder="${y0}"></label>
+  ${db&&window.__user?'':'<div class="warn w">Ohne Cloud-Verbindung wird das Archiv nur auf diesem Gerät gespeichert.</div>'}
+  <button class="btn w" data-a="doyr">Jahr abschließen & archivieren</button></div>`)}
+async function closeYear(y){
+  if(db&&window.__user&&!navigator.onLine)throw new Error('offline');
+  const json=JSON.stringify({v:VER,year:y,t:Date.now(),lines:S.lines,nursery:S.nursery}),hash=await sha(json),z=await gz(json);
+  let id=y,k=1;while(AR[id]){k++;id=y+'-'+k}
+  const meta={id,year:y,v:k,closedAt:Date.now(),closedBy:who()||'lokal',hash,size:json.length,n:yearStats(y)};
+  if(db&&window.__user){if(z.d.length>900000)throw new Error('size');const b=db.batch();b.set(db.collection('archive_data').doc(id),{z:z.z,d:z.d});b.set(db.collection('archives').doc(id),meta);await b.commit()}else meta.inline={z:z.z,d:z.d};
+  AR[id]=meta;persistAr();return meta}
+function arcSheet(){const ids=Object.keys(AR).sort().reverse();
+  openSheet(`<div class="sh"><h2>Jahresarchive</h2><button class="ib" data-a="close">✕</button></div>${ids.map(id=>{const m=AR[id];return`<div class="pl"><div class="r"><b>📦 ${m.year}${m.v>1?' · V'+m.v:''}</b><span class="tag">gesperrt</span></div><div style="font-size:12.5px;color:var(--mut);margin:6px 0 10px">Abgeschlossen ${fdy(isoOf(m.closedAt))} von ${esc(m.closedBy)}<br>${m.n?m.n.cycles+' Durchgänge · '+m.n.treat+' Behandlungen':''}<br>Prüfsumme ${esc((m.hash||'').slice(0,12))}…</div><div class="row"><button class="btn sm" data-a="arcview" data-k="${id}">Ansehen</button><button class="btn s sm" data-a="arcchk" data-k="${id}">Prüfen</button></div></div>`}).join('')||'<div class="empty">Noch kein Jahr abgeschlossen.</div>'}`)}
+async function arcData(id){const m=AR[id];let o=m.inline;if(!o){const d=await db.collection('archive_data').doc(id).get();o=d.data()}if(!o)throw new Error('none');return await ungz(o)}
+async function enterArchive(id){const m=AR[id];toast(t('Archiv wird geladen …'));
+  try{const txt=await arcData(id);ARD=JSON.parse(txt);ARID=id;RO=true;document.body.classList.add('ro');closeSheet();
+    const bar=$('#archbar');bar.hidden=false;bar.innerHTML=`<span>📦 Archiv ${m.year}${m.v>1?' · V'+m.v:''} · Stand ${fdy(isoOf(m.closedAt))} · schreibgeschützt</span><button data-a="archx">Beenden</button>`;
+    B={...B,q:'',st:'',zone:'',crop:'',code:'',from:'',to:'',year:m.year,mode:'list'};SY=m.year;NF.year='';V='book';render()}
+  catch(e){toast(t('Archiv konnte nicht geladen werden'))}}
+function leaveArchive(){RO=false;ARD=null;ARID=null;document.body.classList.remove('ro');$('#archbar').hidden=true;SY='';B={...B,year:'',mode:'zone'};V='fields';render()}
+async function checkArchive(id){const m=AR[id];toast(t('Prüfe …'));try{const h=await sha(await arcData(id));toast(h&&h===m.hash?t('✓ Prüfsumme stimmt – Archiv unverändert'):t('⚠ Prüfsumme weicht ab!'))}catch(e){toast(t('Prüfung nicht möglich'))}}
+
+/* ---------- Automatische Sicherungen ---------- */
+const BK_DAYS=7;
+async function snapshot(){const json=JSON.stringify({v:VER,lines:S.lines,nursery:S.nursery});return{json,hash:await sha(json),z:await gz(json)}}
+async function localBackup(force){try{if(RO)return;let L=JSON.parse(localStorage.bv2_bk||'[]');if(!force&&L[0]&&Date.now()-L[0].t<20*36e5)return;
+  const s=await snapshot();L.unshift({t:Date.now(),hash:s.hash,z:s.z.z,d:s.z.d});L=L.slice(0,3);
+  try{localStorage.bv2_bk=JSON.stringify(L)}catch(e){localStorage.bv2_bk=JSON.stringify(L.slice(0,1))}}catch(e){}}
+async function cloudBackup(force){if(RO||!db||!window.__user||!navigator.onLine)return false;
+  const mref=db.collection('meta').doc('backup'),m=(await mref.get()).data()||{t:0,ids:[]};
+  if(!force&&Date.now()-(m.t||0)<BK_DAYS*864e5)return false;
+  const s=await snapshot();if(s.z.d.length>900000)return false;
+  const id=isoOf(Date.now())+(force?'-'+hhmm(Date.now()).replace(':',''):'');
+  await db.collection('backups').doc(id).set({t:Date.now(),by:who(),hash:s.hash,z:s.z.z,d:s.z.d,n:{lines:Object.values(S.lines).filter(hasData).length,nursery:nrows().length}});
+  const ids=[id,...(m.ids||[]).filter(x=>x!==id)],drop=ids.splice(12);await mref.set({t:Date.now(),ids});
+  for(const x of drop)await db.collection('backups').doc(x).delete().catch(()=>{});return true}
+async function bkSheet(){
+  const loc=JSON.parse(localStorage.bv2_bk||'[]');let cl=[];
+  if(db&&window.__user){try{cl=((await db.collection('meta').doc('backup').get()).data()||{}).ids||[]}catch(e){}}
+  openSheet(`<div class="sh"><h2>Automatische Sicherungen</h2><button class="ib" data-a="close">✕</button></div>
+  <p style="font-size:14px;color:var(--mut);margin:0 0 12px">Lokal täglich (letzte 3) und in der Cloud wöchentlich (letzte 12) – automatisch beim Öffnen der App.</p>
+  <button class="btn w" style="width:100%" data-a="bknow">Jetzt Sicherung erstellen</button>
+  <h3>Cloud</h3>${cl.map(id=>`<div class="pl"><div class="r"><b>☁️ ${esc(id)}</b></div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="bkrest" data-src="c" data-k="${esc(id)}">Wiederherstellen</button><button class="btn s sm" data-a="bkdl" data-src="c" data-k="${esc(id)}">Herunterladen</button></div></div>`).join('')||'<div class="hint" style="text-align:left">Keine Cloud-Sicherungen.</div>'}
+  <h3>Dieses Gerät</h3>${loc.map((b,i)=>`<div class="pl"><div class="r"><b>💾 ${fdy(isoOf(b.t))} ${hhmm(b.t)}</b></div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="bkrest" data-src="l" data-k="${i}">Wiederherstellen</button><button class="btn s sm" data-a="bkdl" data-src="l" data-k="${i}">Herunterladen</button></div></div>`).join('')||'<div class="hint" style="text-align:left">Noch keine lokale Sicherung.</div>'}`)}
+async function bkText(src,k){let o;if(src=='l')o=JSON.parse(localStorage.bv2_bk||'[]')[+k];else o=(await db.collection('backups').doc(k).get()).data();if(!o)throw new Error('none');return await ungz(o)}
+
+/* ---------- Menü ---------- */
+function menu(){openSheet(`<div class="sh"><h2>Menü</h2><button class="ib" data-a="close">✕</button></div><div class="menu">
+  <button data-a="pdfopt">🖨️ Heft drucken / PDF</button><button data-a="expopt">📊 Export Excel / CSV</button>
+  <button data-a="yropt">🔒 Jahresabschluss</button><button data-a="arclist">📦 Jahresarchive</button><button data-a="bkopt">💾 Automatische Sicherungen</button>
+  <button data-a="legend">🏷️ Legende</button><button data-a="exp">⬇️ Sicherung herunterladen (.json)</button><button data-a="imp">⬆️ Sicherung importieren</button>
+  <button data-a="lang">🌐 Sprache / Idioma: ${LANG=='es'?'Español':'Deutsch'}${(localStorage.bv_lang?'':' (auto)')}</button>
+  ${window.__user?`<button data-a="logout">🚪 Abmelden (${esc(who())})</button>`:''}</div><div class="hint">BioVerde Feld-Manager · Version ${APP_V}</div>`)}
+
+/* ---------- Neue Aktionen ---------- */
+async function onAct2(el,a){
+  if(a=='nset'){const f=el.dataset.f,k=el.dataset.k;NF[f]=(f=='year'&&NF.year==k)?'':k;renderNursery()}
+  else if(a=='ntray'){NF.tray=NF.tray==el.dataset.k?'':el.dataset.k;renderNursery()}
+  else if(a=='nadd')nForm(null);
+  else if(a=='nedit')nForm(el.dataset.k);
+  else if(a=='nsave')nSave(false);
+  else if(a=='nsave2')nSave(true);
+  else if(a=='nchip'){const f=el.dataset.f,v=el.dataset.v,m={seeds:'nf_seeds',tray:'nf_tray',sown:'nf_sown',out:'nf_out',var:'nf_var'},inp=$('#'+m[f]);if(!inp)return;
+    inp.value=(f=='sown'||f=='out')?(v===''?'':isoOf(Date.now()+(+v)*864e5)):v;nFormAux()}
+  else if(a=='ndel'){if(!confirm(t('Zeile wirklich löschen?')))return;const r=S.nursery[el.dataset.k];if(!r)return;S.nursery[el.dataset.k]={...r,del:true,u:Date.now()};persist();pushN(el.dataset.k);closeSheet()}
+  else if(a=='nout'){const r=S.nursery[el.dataset.k];if(!r)return;if(!r.out&&r.sown&&today()<r.sown)return toast(t('Auspflanzdatum liegt vor der Aussaat'));r.out=r.out?'':today();r.u=Date.now();persist();pushN(r.id);nHeadR();nListR()}
+  else if(a=='tour')tourStart();
+  else if(a=='pdfopt')pdfSheet();
+  else if(a=='doprint')printDoc($('#po_s').value,$('#po_y').value);
+  else if(a=='expopt')expSheet();
+  else if(a=='doexp')await doExport($('#ex_y').value,$('#ex_k').value,$('#ex_f').value);
+  else if(a=='yropt'){if(RO)return toast(t('Archiv ist schreibgeschützt'));yrSheet()}
+  else if(a=='doyr'){const y=$('#yr_y').value;if($('#yr_c').value.trim()!==y)return toast(t('Bitte das Jahr zur Bestätigung eintippen'));
+    if(!confirm(t('Jahr abschließen und unveränderbar archivieren?')+' '+y))return;
+    try{const m=await closeYear(y);toast(t('Archiv gespeichert')+' ✓');arcSheet()}catch(e){toast(e.message=='offline'?t('Für den Jahresabschluss ist eine Internetverbindung nötig'):e.message=='size'?t('Archiv zu groß'):t('Archivierung fehlgeschlagen'))}}
+  else if(a=='arclist')arcSheet();
+  else if(a=='arcview')await enterArchive(el.dataset.k);
+  else if(a=='arcchk')await checkArchive(el.dataset.k);
+  else if(a=='archx')leaveArchive();
+  else if(a=='bkopt')await bkSheet();
+  else if(a=='bknow'){toast(t('Sicherung läuft …'));await localBackup(true);try{await cloudBackup(true)}catch(e){}toast(t('Sicherung erstellt')+' ✓');await bkSheet()}
+  else if(a=='bkrest'){try{const d=JSON.parse(await bkText(el.dataset.src,el.dataset.k));if(!d.lines)throw 0;if(!confirm(t('Alle aktuellen Daten durch diese Sicherung ersetzen?')))return;await localBackup(true);const n=applyData(d);closeSheet();toast(n+' '+t('Linien wiederhergestellt'))}catch(e){toast(t('Wiederherstellung fehlgeschlagen'))}}
+  else if(a=='bkdl'){try{DL('bioverde-sicherung-'+isoOf(Date.now())+'.json',new Blob([await bkText(el.dataset.src,el.dataset.k)],{type:'application/json'}))}catch(e){toast(t('Download fehlgeschlagen'))}}
+  else if(a=='lang'){const c=localStorage.bv_lang;if(!c)localStorage.bv_lang='de';else if(c=='de')localStorage.bv_lang='es';else localStorage.removeItem('bv_lang');location.reload()}
+}
+
+const NEWACT=new Set(['nset','ntray','nadd','ndel','nout','pdfopt','doprint','expopt','doexp','yropt','doyr','arclist','arcview','arcchk','archx','bkopt','bknow','bkrest','bkdl','lang','nedit','nsave','nsave2','nchip','tour']);
+
+/* ---------- Interaktives Tutorial (Lupe oben) ---------- */
+const tSheet=()=>sheet.classList.contains('on');
+const noSheet=()=>{if(tSheet())closeSheet()};
+const lineSheet=()=>{if(!(tSheet()&&cur)){cur=Object.keys(DS().lines)[0];openSheet('');sheetRender()}const d=sheet.querySelector('details:not(.bf)');if(d)d.open=true};
+const formSheet=()=>{if(!(tSheet()&&document.querySelector('#nf_crop')))nForm(null)};
+const openFirstZone=()=>{noSheet();const d=document.querySelector('details.zone');if(d&&!d.open){d.open=true;openZ.add(d.dataset.z)}};
+const openGrid=()=>{const d=document.querySelector('#nh details.nd');if(d&&!d.open){d.open=true;NF.gridOpen=true}};
+const openMore=()=>{const d=document.querySelector('details.bf');if(d&&!d.open){d.open=true;B.more=true}};
+const TOURS={
+fields:[
+ ['#sync',`Verbindungsstatus`,`Hier siehst du, ob deine Daten nur auf diesem Gerät („Lokal“), in der Cloud („Cloud ✓“) oder gerade ohne Netz („Offline“) liegen. Was du offline einträgst, wird später automatisch abgeglichen.`,`Estado de la conexión`,`Aquí ves si tus datos están solo en este dispositivo («Local»), en la nube («Nube ✓») o sin conexión. Lo que registres sin conexión se sincroniza después automáticamente.`,{pre:noSheet}],
+ ['#bTour',`Diese Lupe`,`Die Lupe startet jederzeit das Tutorial für den Tab, in dem du gerade bist. Jeder Tab hat sein eigenes.`,`Esta lupa`,`La lupa inicia en cualquier momento el tutorial de la pestaña en la que estás. Cada pestaña tiene el suyo.`],
+ ['.search input',`Suchen`,`Tippe z. B. „Zone 1B“, „L5“, „Tomate“ oder ein Wort aus einer Notiz. Die Liste filtert sofort mit.`,`Buscar`,`Escribe p. ej. «Zona 1B», «L5», «Tomate» o una palabra de una nota. La lista se filtra al instante.`],
+ ['#chips',`Schnellfilter`,`Alle, Belegt, Frei / Bereit oder Erntebereit. Die Zahl zeigt, wie viele Linien es sind. Halb belegte Linien zählen auch als „frei“.`,`Filtros rápidos`,`Todas, Ocupadas, Libres / Listas o Listas para cosechar. El número indica cuántas líneas hay. Las líneas medio ocupadas también cuentan como «libres».`],
+ ['details.zone summary',`Zonen`,`Die Linien sind nach Zonen gruppiert. Rechts steht, wie viele Linien belegt sind, und die Länge je Linie. Tippe auf eine Zone, um sie zu öffnen.`,`Zonas`,`Las líneas están agrupadas por zonas. A la derecha ves cuántas están ocupadas y la longitud de cada línea. Toca una zona para abrirla.`,{tap:1,pre:noSheet}],
+ ['details.zone[open] .card',`Eine Linie`,`Links die Liniennummer, daneben Gemüse und Pflanzdatum. Der Balken zeigt, wie viel der Linie belegt ist – ein halber Balken heißt: noch die Hälfte frei. Tippe auf die Linie, um sie zu öffnen.`,`Una línea`,`A la izquierda el número de la línea, al lado la hortaliza y la fecha. La barra muestra cuánto está ocupado: media barra significa que queda la mitad libre. Toca la línea para abrirla.`,{tap:1,pre:openFirstZone}],
+ ['.sheet .sh h2',`Die Linie im Detail`,`Oben siehst du Zone, Linie, Länge und Fläche. Alles, was du hier einträgst, landet automatisch im Heft.`,`La línea en detalle`,`Arriba ves zona, línea, longitud y superficie. Todo lo que registres aquí se anota automáticamente en el cuaderno.`,{pre:lineSheet}],
+ ['.sheet #fc',`Bepflanzen`,`Gemüse wählen, Anteil der Linie (z. B. 1/2), Pflanzdatum und geplante Ernte eintragen und „Bepflanzen“ tippen. Passt die Pflanzenfamilie nicht zur Fruchtfolge, erscheint eine Warnung.`,`Plantar`,`Elige la hortaliza, la proporción de la línea (p. ej. 1/2), la fecha de plantación y la cosecha prevista y toca «Plantar». Si la familia no encaja en la rotación, aparece un aviso.`,{pre:lineSheet}],
+ ['.sheet .q.d',`Behandlungen mit einem Tap`,`Ein Tap auf H, N, K, Km oder A trägt Dünger mit dem heutigen Datum ein. Genauso Nutri Plus (M, E, Ka) und Pflanzenschutz (Ne, S, Ku). Tippst du später auf einen Eintrag, kannst du Datum und Notiz ändern oder ihn löschen.`,`Tratamientos con un toque`,`Un toque en H, N, K, Km o A registra el abono con la fecha de hoy. Igual para Nutri Plus (M, E, Ka) y protección vegetal (Ne, S, Ku). Si luego tocas una anotación, puedes cambiar la fecha y la nota o eliminarla.`,{pre:lineSheet}],
+ ['.sheet #nt',`Bemerkung & Diktieren`,`Notizen zur Linie schreibst du hier – oder du tippst auf „Diktieren“ und sprichst sie einfach ein.`,`Observaciones y dictado`,`Escribe aquí las notas de la línea, o toca «Dictar» y dicta las notas en voz alta.`,{pre:lineSheet}],
+ ['.sheet [data-a=tobook]',`Historie`,`Abgeerntete Durchgänge landen in der Historie der Linie. So siehst du später, was zuletzt dort stand und womit gedüngt wurde.`,`Historial`,`Los ciclos cosechados pasan al historial de la línea. Así verás después qué había y con qué se abonó.`,{pre:lineSheet}],
+ ['#nav',`Die vier Bereiche`,`Felder (Übersicht), Anzucht (Aussaat in Plastiks), Heft (alle Seiten, Suche, Archiv) und Statistik.`,`Las cuatro secciones`,`Campos (resumen), Semillero (siembra en plásticos), Cuaderno (todas las páginas, búsqueda) y Estadísticas.`,{pre:noSheet}],
+ ['#bMenu',`Menü`,`Hier findest du die Legende der Abkürzungen, Heft drucken / PDF, Export Excel / CSV, Jahresabschluss, Sicherungen und die Sprache.`,`Menú`,`Aquí encuentras la leyenda de las abreviaturas, imprimir cuaderno / PDF, exportar Excel / CSV, cierre del año, copias de seguridad y el idioma.`]
+],
+nursery:[
+ ['#nh .kpis',`Dein Überblick`,`Wie viele Aussaaten gerade in Anzucht sind, wie viele Samen das sind und wie viele der 100 Plastiks belegt sind.`,`Tu resumen`,`Cuántas siembras hay ahora en el semillero, cuántas semillas son y cuántos de los 100 plásticos están ocupados.`,{pre:noSheet}],
+ ['#nh details.nd summary',`Plastik-Übersicht`,`Tippe darauf, um alle Plastiks von 1 bis 100 zu sehen.`,`Resumen de plásticos`,`Toca aquí para ver todos los plásticos del 1 al 100.`,{tap:1}],
+ ['#nh .tg',`Plastiks 1–100`,`Grün = belegt, grau = frei. Eine kleine Zahl heißt: mehrfach belegt. Tippe auf eine Nummer, um nur deren Aussaaten zu sehen.`,`Plásticos 1–100`,`Verde = ocupado, gris = libre. Un número pequeño significa que está ocupado varias veces. Toca un número para ver solo sus siembras.`,{pre:openGrid}],
+ ['#nq',`Suchen`,`Suche nach Kultur, Sorte, Plastik-Nummer oder Notiz.`,`Buscar`,`Busca por cultivo, variedad, número de plástico o nota.`],
+ ['.bchips',`Filter`,`Alle, In Anzucht, Ausgepflanzt oder ein bestimmtes Jahr.`,`Filtros`,`Todas, En semillero, Trasplantadas o un año concreto.`],
+ ['.nrow .nmain',`Eine Zeile`,`Links die Plastik-Nummer, dann Kultur, Sorte, Samenzahl und Aussaatdatum. Rechts steht, seit wie vielen Tagen die Aussaat läuft. Tippe darauf, um sie zu bearbeiten.`,`Una fila`,`A la izquierda el número de plástico, luego cultivo, variedad, número de semillas y fecha de siembra. A la derecha, los días que lleva sembrada. Tócala para editarla.`],
+ ['.nrow .nok',`Ausgepflanzt`,`Mit dem ✓ markierst du eine Zeile als „heute ausgepflanzt“. Sie rutscht dann nach unten zu „Ausgepflanzt“.`,`Trasplantado`,`Con ✓ marcas una fila como «trasplantada hoy». Pasa entonces abajo, a «Trasplantado».`],
+ ['#fab',`Neue Aussaat`,`Mit dem + trägst du eine neue Aussaat ein. Tippe darauf und sieh dir das Formular an – gespeichert wird erst, wenn du „Speichern“ tippst.`,`Nueva siembra`,`Con el + registras una nueva siembra. Tócalo y mira el formulario: no se guarda hasta que toques «Guardar».`,{tap:1,pre:noSheet}],
+ ['#nf_crop',`Kultur`,`Wähle das Gemüse aus der Liste oder „Andere …“.`,`Cultivo`,`Elige la hortaliza de la lista u «Otro …».`,{pre:formSheet}],
+ ['#nf_var',`Sorte / Marke / Genetik`,`Zum Beispiel „Lica“ oder „Blackrock“. Schon benutzte Sorten dieser Kultur erscheinen darunter als Schnellauswahl.`,`Especie / marca / genética`,`Por ejemplo «Lica» o «Blackrock». Las variedades ya usadas de este cultivo aparecen debajo como atajo.`,{pre:formSheet}],
+ ['#nf_tray',`Plastik-Nummer`,`Eine Zahl von 1 bis 100. Darunter schlägt die App freie Plastiks vor – ein Tap übernimmt die Nummer.`,`Número de plástico`,`Un número del 1 al 100. Debajo la app propone plásticos libres; un toque copia el número.`,{pre:formSheet}],
+ ['#nf_seeds',`Samen`,`Anzahl der Samen. Die Zahlen darunter (z. B. 72 oder 128) sind typische Plattengrößen.`,`Semillas`,`Número de semillas. Los números de abajo (p. ej. 72 o 128) son tamaños típicos de bandeja.`,{pre:formSheet}],
+ ['#nf_sown',`Aussaat`,`Das heutige Datum ist schon eingetragen. „Gestern“ ist ein Tap.`,`Siembra`,`La fecha de hoy ya está puesta. «Ayer» es un toque.`,{pre:formSheet}],
+ ['.nbtn .btn',`Speichern`,`„Speichern & nächste“ behält Kultur und Datum und springt zur nächsten freien Plastik – ideal, wenn du mehrere Platten derselben Sorte aussäst.`,`Guardar`,`«Guardar y siguiente» conserva el cultivo y la fecha y salta al siguiente plástico libre: ideal si siembras varias bandejas de la misma variedad.`,{pre:formSheet}]
+],
+book:[
+ ['.seg',`Zwei Ansichten`,`„Seiten“ blättert wie im Papierheft von Zone zu Zone. „Alle Einträge“ zeigt alles zeitlich geordnet über alle Zonen.`,`Dos vistas`,`«Páginas» pasa de zona en zona como en el cuaderno de papel. «Todas las entradas» muestra todo ordenado por fecha en todas las zonas.`,{pre:noSheet}],
+ ['#bq',`Suchen`,`Suche nach Gemüse, Dünger („Hühnermist“), Zone, Monat oder Notiz. Mehrere Wörter wirken zusammen, z. B. „Zwiebeln August“.`,`Buscar`,`Busca por hortaliza, abono («gallinaza»), zona, mes o nota. Varias palabras se combinan, p. ej. «cebolla agosto».`],
+ ['.bchips',`Status & Jahr`,`Alle, Läuft oder Abgeerntet – und darunter die Jahre, in denen etwas passiert ist.`,`Estado y año`,`Todas, En curso o Cosechado, y los años en los que hubo actividad.`],
+ ['details.bf summary',`Mehr Filter`,`Tippe darauf: Zone, Pflanze, Behandlung (z. B. nur mit Kalium), Zeitraum und Sortierung.`,`Más filtros`,`Tócalo: zona, cultivo, tratamiento (p. ej. solo con potasio), periodo y orden.`,{tap:1}],
+ ['.pager,#br .sum',`Seite oder Zusammenfassung`,`Mit ‹ › oder Wischen blätterst du durch die Zonen. Bei Suche und Filter steht hier die Zusammenfassung mit Anzahl, Ø Dauer und Düngerhäufigkeit.`,`Página o resumen`,`Con ‹ › o deslizando pasas de zona en zona. Con búsqueda y filtros aquí aparece el resumen con número, duración media y frecuencia de abonos.`,{pre:()=>{const d=document.querySelector('details.bf');if(d)d.open=false;B.more=false}}],
+ ['.hf tr[data-a=open],#br .card',`Ein Eintrag`,`Jede Zeile ist ein Durchgang mit Datum, Kultur, Ertrag und allen Behandlungen. Tippe darauf, um die Linie zu öffnen.`,`Una entrada`,`Cada fila es un ciclo con fecha, cultivo, rendimiento y todos los tratamientos. Tócala para abrir la línea.`],
+ ['#bMenu',`Drucken, Export, Archiv`,`Im Menü druckst du Heft-Seiten als PDF, exportierst nach Excel / CSV und schließt ein Jahr als unveränderbares Archiv ab.`,`Imprimir, exportar, archivo`,`En el menú imprimes páginas del cuaderno como PDF, exportas a Excel / CSV y cierras un año como archivo inalterable.`]
+],
+stats:[
+ ['.bchips',`Zeitraum`,`„Gesamt“ oder ein einzelnes Jahr wählen – die Zahlen darunter passen sich an.`,`Periodo`,`Elige «Total» o un año concreto: las cifras de abajo se adaptan.`,{pre:noSheet}],
+ ['.kpis',`Kennzahlen`,`Linien, Auslastung, Beetfläche, laufende Pflanzungen, abgeschlossene Durchgänge, Behandlungen, Ø Dauer bis zur Ernte und Erträge.`,`Indicadores`,`Líneas, ocupación, superficie de bancales, cultivos en curso, ciclos completados, tratamientos, duración media hasta la cosecha y rendimientos.`],
+ ['.sc',`Aufmerksamkeit`,`Karten wie diese zeigen, was jetzt wichtig ist: erntebereite Linien, bald fällige Ernten und Pflanzungen, die lange keinen Dünger bekamen. Ein Tap öffnet die Linie.`,`Atención`,`Tarjetas como esta muestran lo importante ahora: líneas listas para cosechar, cosechas próximas y cultivos que llevan tiempo sin abono. Un toque abre la línea.`],
+ ['.bars',`Aktivität pro Monat`,`Pflanzungen, Ernten und Behandlungen im Verlauf des Jahres.`,`Actividad por mes`,`Plantaciones, cosechas y tratamientos a lo largo del año.`],
+ ['.dn',`Kreisdiagramme`,`Anteile auf einen Blick: Linienstatus, was gerade wächst, Gemüse, Pflanzenfamilien, Behandlungen und Erträge.`,`Gráficos circulares`,`Proporciones de un vistazo: estado de las líneas, lo que crece ahora, hortalizas, familias botánicas, tratamientos y rendimientos.`],
+ ['.stt',`Tabellen`,`Kulturen im Detail mit Durchgängen, Ø Tagen und Ertrag – und die Betriebsstruktur mit Längen und Flächen.`,`Tablas`,`Cultivos en detalle con ciclos, días medios y rendimiento, y la estructura de la finca con longitudes y superficies.`],
+ ['#bMenu',`Jahresabschluss`,`Im Menü schließt du ein Jahr ab: Es wird als unveränderbare Kopie mit Prüfsumme archiviert.`,`Cierre del año`,`En el menú cierras un año: se archiva como copia inalterable con suma de verificación.`]
+]};
+const TL=()=>LANG=='es'?{end:'Salir',prev:'Atrás',next:'Siguiente',done:'Terminar',tap:'👆 Toca el elemento marcado',step:'Paso'}:{end:'Beenden',prev:'Zurück',next:'Weiter',done:'Fertig',tap:'👆 Tippe auf das markierte Element',step:'Schritt'};
+let TR_=null;
+function tourHint(){const b=$('#bTour');if(!b)return;let seen=1;try{seen=localStorage['bv_tour_'+V]}catch(e){}b.classList.toggle('pulse',!!TOURS[V]&&!seen)}
+function tourStart(){const list=TOURS[V];if(!list)return;tourEnd();noSheet();try{localStorage['bv_tour_'+V]=1}catch(e){}tourHint();
+  const d=document.createElement('div');d.id='tour';d.setAttribute('data-nt','');const L=TL();
+  d.innerHTML=`<div class="tb"></div><div class="ts"></div><div class="tc" role="dialog" aria-live="polite"><div class="tdots"></div><b class="tt"></b><p class="tx"></p><div class="th"></div><div class="tf"><button type="button" class="tlink" data-tt="end">${L.end}</button><span><button type="button" class="btn s sm" data-tt="prev">${L.prev}</button><button type="button" class="btn sm" data-tt="next">${L.next}</button></span></div></div>`;
+  document.body.appendChild(d);TR_={steps:list,i:-1,el:d};
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!b||!TR_)return;const a=b.dataset.tt;if(a=='end')tourEnd();else if(a=='next')tourGo(TR_.i+1,1);else tourGo(TR_.i-1,-1)});
+  document.addEventListener('keydown',tourKey);document.addEventListener('click',tourTap,true);addEventListener('resize',tourRe);tourGo(0,1)}
+async function tourGo(i,dir){const T=TR_;if(!T||T.busy)return;T.busy=1;
+  try{for(;i>=0&&i<T.steps.length;i+=dir){const st=T.steps[i],o=st[5]||{};try{o.pre&&o.pre()}catch(e){}await new Promise(r=>setTimeout(r,90));if(TR_!==T)return;
+      const el=document.querySelector(st[0]);if(el&&el.getClientRects().length){T.i=i;if(el.scrollIntoView)el.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,100));if(TR_!==T)return;tourPlace(st,el);return}}
+    if(dir>0)tourEnd()}finally{if(TR_===T)T.busy=0}}
+function tourPlace(st,el){const T=TR_,d=T.el,L=TL(),es=LANG=='es',o=st[5]||{},r=el.getBoundingClientRect(),pad=8;
+  const sp=d.querySelector('.ts');sp.style.cssText=`left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`;sp.classList.toggle('tp',!!o.tap);
+  d.querySelector('.tb').style.pointerEvents=o.tap?'none':'auto';
+  d.querySelector('.tt').textContent=es?st[3]:st[1];d.querySelector('.tx').textContent=es?st[4]:st[2];
+  d.querySelector('.tdots').innerHTML=T.steps.map((_,k)=>`<i class="${k==T.i?'on':k<T.i?'dn':''}"></i>`).join('');
+  d.querySelector('.th').textContent=o.tap?L.tap:'';
+  const nx=d.querySelector('[data-tt=next]'),pv=d.querySelector('[data-tt=prev]');nx.textContent=T.i==T.steps.length-1?L.done:L.next;pv.style.visibility=T.i==0?'hidden':'visible';
+  const c=d.querySelector('.tc'),W=Math.min(innerWidth-24,360),vh=innerHeight;c.style.width=W+'px';const ch=c.offsetHeight,cy=r.top+r.height/2;
+  let top=r.height>vh*.5?vh-ch-12:(cy<vh/2?r.bottom+pad+14:r.top-pad-14-ch);top=Math.max(10,Math.min(top,vh-ch-10));
+  c.style.left=Math.max(12,Math.min(r.left+r.width/2-W/2,innerWidth-W-12))+'px';c.style.top=top+'px'}
+function tourTap(e){const T=TR_;if(!T||T.i<0||e.target.closest('#tour'))return;const st=T.steps[T.i],o=st&&st[5];if(!(o&&o.tap))return;const el=document.querySelector(st[0]);if(el&&el.contains(e.target))setTimeout(()=>{if(TR_===T)tourGo(T.i+1,1)},380)}
+function tourRe(){const T=TR_;if(!T||T.i<0)return;const st=T.steps[T.i],el=document.querySelector(st[0]);if(el)tourPlace(st,el)}
+function tourKey(e){if(!TR_)return;if(e.key=='Escape')tourEnd();else if(e.key=='ArrowRight')tourGo(TR_.i+1,1);else if(e.key=='ArrowLeft')tourGo(TR_.i-1,-1)}
+function tourEnd(){const T=TR_;if(!T)return;TR_=null;document.removeEventListener('keydown',tourKey);document.removeEventListener('click',tourTap,true);removeEventListener('resize',tourRe);
+  T.el.classList.add('out');setTimeout(()=>T.el.remove(),260);if(tSheet())closeSheet()}
+
+/* ---------- Mobile: Kopfzeile einklappen, Sheet nach unten wischen ---------- */
+(function(){const hd=document.querySelector('header');let ly=0;
+  addEventListener('scroll',()=>{const y=scrollY;if(y>ly+6&&y>90)hd.classList.add('compact');else if(y<ly-6||y<40)hd.classList.remove('compact');ly=y},{passive:true});
+  let y0=null;
+  sheet.addEventListener('touchstart',e=>{y0=(e.target.closest('.grab')||(sheet.scrollTop<=0&&e.target.closest('.sh')))?e.touches[0].clientY:null;if(y0!==null)sheet.style.transition='none'},{passive:true});
+  sheet.addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;if(d>0)sheet.style.transform='translateY('+d+'px)'},{passive:true});
+  sheet.addEventListener('touchend',e=>{if(y0===null)return;const d=e.changedTouches[0].clientY-y0;sheet.style.transition='';sheet.style.transform='';y0=null;if(d>90)closeSheet()})})();
+
+addEventListener('error',()=>toast(t('Unerwarteter Fehler – bitte Seite neu laden')));
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+setTimeout(()=>localBackup(),3000);
 render();fbInit();
 </script>
 </body>
