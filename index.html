@@ -339,7 +339,7 @@ let S=null;try{S=JSON.parse(localStorage[SK]||'null')}catch(e){}
 if(!S||S.v!==VER||!S.lines)S=fresh();else{const f=fresh();Object.keys(f.lines).forEach(k=>{if(!S.lines[k])S.lines[k]=f.lines[k]});Object.keys(S.lines).forEach(k=>{if(!f.lines[k])delete S.lines[k]})}
 S.nursery=S.nursery||{};S.seeds=S.seeds||{};S.moves=S.moves||{};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),3200)}
-const persist=()=>{if(RO)return;try{localStorage[SK]=JSON.stringify(S)}catch(e){toast(t('Speicher voll – bitte Sicherung herunterladen'))}};
+const persist=()=>{if(RO)return;try{localStorage[SK]=JSON.stringify(S);return true}catch(e){toast(t('Speicher voll – bitte Sicherung herunterladen'));return false}};
 const who=()=>window.__user&&window.__user.email?window.__user.email.split('@')[0]:'';
 function save(k=cur){if(RO)return;if(k&&S.lines[k]){S.lines[k].u=Date.now();push(k)}persist()}
 
@@ -423,18 +423,18 @@ function sheetRender(){const l=L();if(!l)return;const keep=sheet.scrollTop;
   const pls=l.plantings.map(p=>`<div class="pl"><div class="r"><div><b>${esc(p.crop)}</b> <span class="tag">${esc(p.share)}</span></div>
     <select data-a="pst" data-id="${p.id}" style="width:auto">${['Wächst','Erntebereit'].map(o=>`<option value="${o}" ${eff(p)==o?'selected':''}>${o}</option>`).join('')}</select></div>
     <div style="font-size:13px;color:var(--mut);margin:6px 0 10px">${fm1(shareF(p.share)*len)} m · ${fm1(shareF(p.share)*len*BEDW)} m² · gepflanzt ${fdy(p.plant)||'–'} · Ernte geplant ${fdy(p.harvest)||'–'}${p.by?' · '+esc(p.by):''}</div>
-    <div class="row"><button class="btn sm" data-a="harvest" data-id="${p.id}">Geerntet / Abräumen</button><button class="btn s sm" data-a="edpl" data-id="${p.id}">Bearbeiten</button></div></div>`).join('')||'<div class="empty" style="padding:14px">Diese Linie ist frei und bereit.</div>';
+    ${nurserySource(p)}<div class="row"><button class="btn sm" data-a="harvest" data-id="${p.id}">Geerntet / Abräumen</button><button class="btn s sm" data-a="edpl" data-id="${p.id}">Bearbeiten</button></div></div>`).join('')||'<div class="empty" style="padding:14px">Diese Linie ist frei und bereit.</div>';
   const tg=l.treatments.map((t,i)=>`<button class="tag ${grp(t.c)}" data-a="edtr" data-i="${i}" title="${esc(t.by||'')}">${t.c} ${fd(t.d)}${t.n?' · '+esc(t.n):''}</button>`).join('');
   const qb=g=>Object.keys(CODES[g]).map(c=>`<button class="q ${g}" data-a="tr" data-c="${c}">${c}</button>`).join('');
   const lh=l.history[l.history.length-1];
   const last=lh?`<div class="last"><b>Letzter Durchgang: ${esc(lh.crop)}</b><span>${fd(lh.plant)||'–'} → ${fdy(lh.done)}${lh.yield?' · Ertrag '+esc(lh.yield):''}</span><div>${(lh.treatments||[]).map(t=>`<span class="tag ${grp(t.c)}">${t.c} ${fd(t.d)}</span>`).join('')||'<span style="color:var(--mut);font-size:13px">keine Behandlung notiert</span>'}</div></div>`:'';
-  const hist=l.history.slice().reverse().map(h=>`<div class="hist"><b>${esc(h.crop)}</b> ${esc(h.share)}<span>${fd(h.plant)||'–'} → ${fdy(h.done)}${h.yield?' · Ertrag '+esc(h.yield):''}${h.doneBy?' · '+esc(h.doneBy):''}</span><span>${(h.treatments||[]).map(t=>t.c+' '+fd(t.d)).join(', ')}</span></div>`).join('')||'<div style="color:var(--mut);font-size:14px">Noch keine Einträge.</div>';
+  const hist=l.history.slice().reverse().map(h=>`<div class="hist"><b>${esc(h.crop)}</b> ${esc(h.share)}${nurserySource(h)}<span>${fd(h.plant)||'–'} → ${fdy(h.done)}${h.yield?' · Ertrag '+esc(h.yield):''}${h.doneBy?' · '+esc(h.doneBy):''}</span><span>${(h.treatments||[]).map(t=>t.c+' '+fd(t.d)).join(', ')}</span></div>`).join('')||'<div style="color:var(--mut);font-size:14px">Noch keine Einträge.</div>';
   sheet.innerHTML=`<div class="grab"></div><div class="sh"><h2>Zone ${l.zone} · Linie ${l.line}<small style="display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:500;color:var(--mut);margin-top:2px">${fm1(lenOf(l.zone))} m · ${fm1(lenOf(l.zone)*BEDW)} m²</small></h2><button class="ib" data-a="close">✕</button></div>
   <h3>Bepflanzung</h3>${pls}${last}
   <details ${l.plantings.length?'':'open'}><summary class="btn s" style="display:flex;align-items:center;justify-content:center;list-style:none;margin-top:6px">+ Pflanzung hinzufügen</summary>
     <div class="fm" style="margin-top:10px"><label class="w">Gemüseart<select id="fc"><option value="">Bitte wählen …</option>${Object.entries(CROP_GROUPS).map(([g,a])=>`<optgroup label="${g}">${a.map(c=>`<option value="${esc(c)}">${c}</option>`).join('')}</optgroup>`).join('')}<option value="__o">Andere …</option></select></label><label class="w" id="fo" style="display:none">Andere Kultur<input id="fo2" placeholder="Name der Kultur" autocomplete="off"></label>
     <div class="w" id="fw"></div>
-    <label>Anteil<select id="fs"><option>1/1</option><option>3/4</option><option>2/3</option><option>1/2</option><option>1/3</option><option>1/4</option></select></label>
+    <label>Anteil<select id="fs">${shares.map(s=>`<option>${s}</option>`).join('')}</select></label>
     <label>Pflanzdatum<input id="fp" type="date" value="${today()}"></label>
     <label>Ernte geplant<input id="fh" type="date"></label>
     <label>Status<select id="ft"><option value="Wächst">Wächst</option><option value="Erntebereit">Erntebereit</option></select></label>
@@ -480,9 +480,9 @@ async function onAct(el){
     if(!r)return;if(r._del)l.treatments.splice(i,1);else{if(r.d)t.d=r.d;if(r.n.trim())t.n=r.n.trim();else delete t.n}
     l.treatments.sort((a,b)=>a.d<b.d?-1:1);save();sheetRender()}
   else if(a=='edpl'){const p=l.plantings.find(x=>x.id==el.dataset.id);if(!p)return;
-    const r=await askForm('Pflanzung bearbeiten: '+p.crop,`<label>Anteil der Linie<select name="s">${['1/1','3/4','2/3','1/2','1/3','1/4'].map(o=>`<option ${o==p.share?'selected':''}>${o}</option>`).join('')}</select></label><label style="margin-top:8px">Pflanzdatum<input type="date" name="p" value="${p.plant||''}"></label><label style="margin-top:8px">Ernte geplant<input type="date" name="h" value="${p.harvest||''}"></label>`,1);
+    const r=await askForm('Pflanzung bearbeiten: '+p.crop,`<label>Anteil der Linie<select name="s">${shares.map(o=>`<option ${o==p.share?'selected':''}>${o}</option>`).join('')}</select></label><label style="margin-top:8px">Pflanzdatum<input type="date" name="p" value="${p.plant||''}"></label><label style="margin-top:8px">Ernte geplant<input type="date" name="h" value="${p.harvest||''}"></label>`,1);
     if(!r)return;if(r._del){if(confirm(t('Pflanzung löschen?')+' „'+t(p.crop)+'“ '+t('(Es entsteht kein Eintrag im Heft)'))){l.plantings=l.plantings.filter(x=>x!==p);save();sheetRender()}return}
-    if(!r.p)return toast(t('Pflanzdatum fehlt'));if(r.h&&r.h<r.p)return toast(t('Erntedatum liegt vor dem Pflanzdatum'));
+    if(p.nurseryId&&(r.p<S.nursery[p.nurseryId]?.sown||r.p>today()))return toast(t('Pflanzdatum prüfen'));if(!r.p)return toast(t('Pflanzdatum fehlt'));if(r.h&&r.h<r.p)return toast(t('Erntedatum liegt vor dem Pflanzdatum'));
     if(l.plantings.filter(x=>x!==p).reduce((a,x)=>a+shareF(x.share),0)+shareF(r.s)>1.001)return toast(t('Die Anteile übersteigen die Linie'));
     p.share=r.s;p.plant=r.p;p.harvest=r.h;save();sheetRender()}
   else if(a=='addpl'){const sel=$('#fc').value,crop=(sel=='__o'?$('#fo2').value:sel).trim(),pd=$('#fp').value,hd=$('#fh').value,sh=$('#fs').value;
@@ -492,7 +492,7 @@ async function onAct(el){
   else if(a=='harvest'){const p=l.plantings.find(x=>x.id==el.dataset.id);if(!p)return;
     const r=await askForm('Ernte abschließen: '+p.crop,`<label>Erntedatum<input type="date" name="d" value="${today()}" min="${p.plant||''}" max="${today()}"></label><label style="margin-top:8px">Ertrag (optional)<input name="y" placeholder="z. B. 12 kg oder 8 Kisten"></label>`);
     if(!r)return;l.plantings=l.plantings.filter(x=>x!==p);
-    l.history.push({crop:p.crop,share:p.share,plant:p.plant,done:r.d||today(),yield:(r.y||'').trim(),by:p.by||'',doneBy:who(),treatments:l.treatments.slice()});
+    l.history.push({...(p.nurseryId?{nurseryId:p.nurseryId,count:p.count}:{}),crop:p.crop,share:p.share,plant:p.plant,done:r.d||today(),yield:(r.y||'').trim(),by:p.by||'',doneBy:who(),treatments:l.treatments.slice()});
     if(!l.plantings.length)l.treatments=[];save();sheetRender();toast(t('Geerntet – ins Heft archiviert'))}
   else if(a=='mic'){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert(t('Diktieren wird in diesem Browser nicht unterstützt.'));
     const r=new SR();r.lang='de-DE';el.textContent='🎤 Ich höre zu …';r.onresult=e=>{const t=$('#nt');t.value=(t.value+' '+e.results[0][0].transcript).trim();l.note=t.value;save()};r.onend=()=>el.textContent='🎤 Diktieren';r.start()}
@@ -881,7 +881,21 @@ Samen|Semillas
 Aussaat liegt nach dem Auspflanzdatum|La siembra es posterior al trasplante
 Auspflanzdatum liegt vor der Aussaat|La fecha de trasplante es anterior a la siembra
 Aussaat|Fecha de siembra
-Ausgepflanzt heute|Trasplantado hoy
+Auspflanzen|Trasplantar
+Verwendbare Jungpflanzen insgesamt|Total de plántulas utilizables
+Jungpflanzen|Plántulas
+Feldlinie|Línea de cultivo
+Linie hinzufügen|Añadir línea
+Entfernen|Quitar
+Überbucht|Cantidad excedida
+Noch verfügbar|Disponibles
+Danach verfügbar|Disponibles después
+Daten geändert – bitte neu öffnen|Datos modificados – vuelve a abrir el formulario
+Pflanzdatum prüfen|Revisa la fecha de plantación
+Jungpflanzen prüfen|Revisa la cantidad de plántulas
+Linie doppelt oder belegt|Línea repetida u ocupada
+Synchronisierung fehlgeschlagen – bitte erneut versuchen|Error de sincronización – vuelve a intentarlo
+Zuordnung zu Feldlinien prüfen|Revisa la asignación a las líneas
 Ausgepflanzt|Trasplantado
 Zeile löschen|Eliminar fila
 Zeile wirklich löschen?|¿Eliminar la fila?
@@ -1150,7 +1164,145 @@ const DS=()=>RO&&ARD?ARD:S;
 const persistAr=()=>{try{localStorage.bv2_arch=JSON.stringify(AR)}catch(e){}};
 const WR=new Set(['sadd','sedit','ssave','sdel','smove','sow','mform','msave','mdel','sim','tr','edtr','edpl','addpl','harvest','mic','nadd','ndel','nout','nedit','nsave','nsave2']);
 const inYear=(e,y)=>!y||[e.from,e.to,...e.tr.map(x=>x.d)].filter(Boolean).some(d=>d.slice(0,4)==y)||(e.cur&&y==today().slice(0,4));
-const nrows=()=>Object.values(DS().nursery||{}).filter(r=>!r.del);
+const rawNursery=()=>Object.values(DS().nursery||{}).filter(r=>!r.del);
+// Auch abgeräumte Pflanzen bleiben verbraucht. Nur die Feldlinie speichert die Zuordnung.
+function nrows(){
+  const links=new Map();
+  for(const l of Object.values(DS().lines)){
+    for(const p of [...(l.plantings||[]),...(l.history||[])]){
+      if(!p.nurseryId)continue;
+      if(!links.has(p.nurseryId))links.set(p.nurseryId,[]);
+      links.get(p.nurseryId).push({zone:l.zone,line:l.line,plant:p.plant,count:p.count});
+    }
+  }
+  return rawNursery().map(r=>{
+    const targets=links.get(r.id);
+    if(!targets)return r;
+    const remaining=r.usable-targets.reduce((n,p)=>n+p.count,0);
+    const out=remaining<=0?targets.map(p=>p.plant).sort().pop():'';
+    return {...r,targets,remaining,out};
+  });
+}
+function nurserySource(p){
+  if(!p.nurseryId)return '';
+  const r=DS().nursery?.[p.nurseryId];
+  const origin=['Anzucht','Plastik '+esc(r?.tray||'–'),esc(r?.seedCode),esc(r?.variety),fdy(r?.sown)].filter(Boolean);
+  return `<div class="ns">${origin.join(' · ')} · ${esc(p.count)} Jungpflanzen</div>`;
+}
+function nurseryTargets(r){
+  if(!r.targets)return '';
+  return `<span class="ns"><strong>${r.remaining<0?'⚠ Überbucht':'Noch verfügbar'} · ${Math.abs(r.remaining)} / ${esc(r.usable)}</strong></span>`+
+    r.targets.map(p=>`<span class="ns">Zone ${esc(p.zone)} · Linie ${esc(p.line)} · ${esc(p.count)} Jungpflanzen · ${fdy(p.plant)}</span>`).join('');
+}
+const shares=['1/1','3/4','2/3','1/2','1/3','1/4'];
+const availableShares=l=>shares.filter(s=>shareF(s)<=freeCap(l)+.001);
+function transplant(id){
+  const r=nrows().find(x=>x.id===id);
+  if(RO||!r||r.out)return;
+  const limit=Number(r.seeds)>0?Number(r.seeds):'';
+  const used=r.targets?r.usable-r.remaining:0;
+  cur=null;
+  openSheet(`<div class="sh"><h2>Auspflanzen · ${esc(cropDisp(r.crop))}</h2><button class="ib" data-a="close">✕</button></div>
+    <form class="nfm" id="transplant">
+    <div>Plastik ${esc(r.tray||'–')} · ${esc(r.variety)} · ${esc(r.seeds||'–')} Samen</div>
+    ${nurseryTargets(r)}
+    <label>Verwendbare Jungpflanzen insgesamt<input name="usable" type="number" inputmode="numeric" min="1" max="${limit}" value="${esc(r.usable||limit)}" ${used?'readonly':''} required></label>
+    <label>Pflanzdatum<input name="plant" type="date" min="${esc(r.sown)}" max="${today()}" value="${today()}" required></label>
+    <div id="targets"></div>
+    <button type="button" class="btn s" id="moreLine">+ Linie hinzufügen</button>
+    <strong id="balance" aria-live="polite"></strong>
+    <button class="btn" type="submit">Auspflanzen</button></form>`);
+  sheet.scrollTop=0;
+  const form=$('#transplant'),box=$('#targets'),{usable,plant}=form.elements;
+  const balance=()=>{
+    const selectors=Array.from(box.querySelectorAll('[name=line]'));
+    for(const select of selectors){
+      for(const option of select.options){
+        if(option.value)option.disabled=selectors.some(x=>x!==select&&x.value===option.value)||
+          !availableShares(S.lines[option.value]).length;
+      }
+    }
+    const left=+usable.value-used-Array.from(box.querySelectorAll('[name=count]')).reduce((n,x)=>n+Number(x.value),0);
+    $('#balance').textContent=t(left<0?'⚠ Überbucht':'Danach verfügbar')+' · '+Math.abs(left);
+    form.querySelector('[type=submit]').disabled=left<0;
+  };
+  function addLine(){
+    const row=document.createElement('div');
+    row.className='pl';
+    row.innerHTML=`<label>Feldlinie<select name="line" required><option value="">Bitte wählen …</option>
+      ${Object.entries(S.lines).map(([k,l])=>`<option value="${esc(k)}" ${availableShares(l).length?'':'disabled'}>Zone ${esc(l.zone)} · Linie ${esc(l.line)} · ${l.plantings.map(p=>esc(p.crop)+' '+esc(p.share)).join(', ')||'Frei'}</option>`).join('')}</select></label>
+      <div class="fm"><label>Anteil<select name="share" required></select></label>
+      <label>Jungpflanzen<input name="count" type="number" min="1" inputmode="numeric" required></label></div>
+      <div class="rotation"></div>${box.children.length?'<button type="button" class="chip">Entfernen</button>':''}`;
+    const line=row.querySelector('[name=line]');
+    line.onchange=()=>{
+      const l=S.lines[line.value];
+      row.querySelector('[name=share]').innerHTML=l?availableShares(l).map(s=>`<option>${s}</option>`).join(''):'';
+      row.querySelector('.rotation').innerHTML=l?rotation(l,r.crop):'';
+    };
+    const remove=row.querySelector('button');
+    if(remove)remove.onclick=()=>{row.remove();balance()};
+    box.append(row);
+  }
+  $('#moreLine').onclick=()=>{addLine();balance()};
+  addLine();form.oninput=balance;balance();
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(RO||form.inert)return;
+    const targets=Array.from(box.children,row=>{
+      const value=name=>row.querySelector('[name='+name+']').value;
+      return {key:value('line'),share:value('share'),count:+value('count')};
+    });
+    form.inert=true;
+    try{
+      await saveTransplant(r,+usable.value,plant.value,targets);
+      if(form.isConnected&&sheet.classList.contains('on'))closeSheet();
+      toast(t('Gespeichert')+' ✓');
+    }catch(err){toast(t(err.message||'Speichern fehlgeschlagen'));form.inert=false}
+  };
+}
+async function saveTransplant(source,usable,plant,targets){
+  const id=source.id,r=nrows().find(x=>x.id===id);
+  const conflict='Daten geändert – bitte neu öffnen';
+  if(RO||!r||r.out||r.u!==source.u||r.remaining!==source.remaining)throw Error(conflict);
+  if(!plant||plant<r.sown||plant>today())throw Error('Pflanzdatum prüfen');
+  if(!Number.isSafeInteger(usable)||usable<1||(+r.seeds>0&&usable>+r.seeds)||
+     (r.targets&&usable!==r.usable)||!targets.length)throw Error('Jungpflanzen prüfen');
+  let left=r.remaining??usable;
+  const lines={},now=Date.now();
+  for(const {key,share,count} of targets){
+    const l=S.lines[key];
+    if(!l||lines[key]||!availableShares(l).includes(share))throw Error('Linie doppelt oder belegt');
+    if(!Number.isSafeInteger(count)||count<1||count>left)throw Error('Jungpflanzen prüfen');
+    left-=count;
+    const p={id:uid(),crop:r.crop,share,plant,harvest:'',status:'Wächst',by:who(),nurseryId:id,count};
+    lines[key]={...l,plantings:[...l.plantings,p],u:Math.max(now,(l.u||0)+1)};
+  }
+  const row={...S.nursery[id],usable,u:Math.max(now,(r.u||0)+1)};
+  const changes=[['nursery',id,row],...Object.entries(lines).map(([k,l])=>['lines',k,l])];
+  const previous=changes.map(([col,k])=>S[col][k]);
+  const cloud=db&&window.__user;
+  if(cloud){
+    const docs=changes.map(([col,k,data])=>({ref:db.collection(col).doc(k),prev:S[col][k].u||0,
+      value:{json:JSON.stringify(data),u:data.u,by:who()}}));
+    // Eine Transaktion verhindert konkurrierende Buchungen derselben Anzucht oder Linie.
+    try{
+      await db.runTransaction(async tx=>{
+        for(const {ref,prev} of docs){
+          const snap=await tx.get(ref);
+          if((snap.data()?.u||0)!==prev)throw Error(conflict);
+        }
+        docs.forEach(({ref,value})=>tx.set(ref,value));
+      });
+    }catch(e){throw Error(e.message===conflict?conflict:'Synchronisierung fehlgeschlagen – bitte erneut versuchen')}
+  }
+  for(const [col,k,data] of changes)if((S[col][k].u||0)<data.u)S[col][k]=data;
+  if(!persist()&&!cloud){
+    changes.forEach(([col,k],i)=>S[col][k]=previous[i]);
+    throw Error('Speicher voll – bitte Sicherung herunterladen');
+  }
+}
+
 const numOf=v=>{const m=String(v||'').match(/\d+/);return m?+m[0]:0};
 const allYears=()=>[...new Set([...entries().flatMap(yearsOf),...nrows().flatMap(r=>[r.sown,r.out]).filter(Boolean).map(d=>d.slice(0,4))])].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
 
@@ -1167,7 +1319,7 @@ const lastVars=crop=>[...new Set(nrows().filter(r=>r.crop==crop&&r.variety).sort
 const freeTrays=()=>{const used=new Set(nrows().filter(r=>!r.out).map(r=>+r.tray));const f=[];for(let i=1;i<=100&&f.length<8;i++)if(!used.has(i))f.push(i);return f};
 const dSince=d=>d?Math.max(0,Math.round((new Date(today())-new Date(d))/864e5)):0;
 function nRow(r){const act=!r.out,sub=[r.seedCode?'🌰 '+esc(r.seedCode):'',r.seeds?esc(r.seeds)+' Samen':'',r.sown?'gesät '+fd(r.sown):''].filter(Boolean).join(' · ');
-  return`<div class="nrow ${act?'':'dn'}"><button class="nmain" data-a="nedit" data-k="${r.id}"><span class="ntray"><small>Plastik</small>${r.tray===''||r.tray==null?'–':esc(r.tray)}</span><span class="nmid"><b>${esc(cropDisp(r.crop)||'–')}</b>${r.variety?`<i>${esc(r.variety)}</i>`:''}<span class="ns">${sub}</span>${r.note?`<span class="ns">📝 ${esc(r.note)}</span>`:''}</span><span class="nst">${act?(r.sown?`<b>${dSince(r.sown)}</b><small>Tage</small>`:''):`<b>✓</b><small>${fd(r.out)}</small>`}</span></button>${act&&!RO?`<button class="nok" data-a="nout" data-k="${r.id}" aria-label="Ausgepflanzt heute">✓</button>`:''}</div>`}
+  return`<div class="nrow ${act?'':'dn'}"><button class="nmain" data-a="nedit" data-k="${r.id}"><span class="ntray"><small>Plastik</small>${r.tray===''||r.tray==null?'–':esc(r.tray)}</span><span class="nmid"><b>${esc(cropDisp(r.crop)||'–')}</b>${r.variety?`<i>${esc(r.variety)}</i>`:''}<span class="ns">${sub}</span>${nurseryTargets(r)}${r.note?`<span class="ns">📝 ${esc(r.note)}</span>`:''}</span><span class="nst">${act?(r.sown?`<b>${dSince(r.sown)}</b><small>Tage</small>`:''):`<b>✓</b><small>${fd(r.out)}</small>`}</span></button>${act&&!RO?`<button class="nok" data-a="nout" data-k="${r.id}" aria-label="Auspflanzen" title="Auspflanzen">✓</button>`:''}</div>`}
 function nHead(){const R=nrows(),act=R.filter(r=>!r.out),tc={};act.forEach(r=>{const n=+r.tray;if(n>=1&&n<=100)tc[n]=(tc[n]||0)+1});
   const seeds=act.reduce((a,r)=>a+numOf(r.seeds),0);
   const grid=Array.from({length:100},(_,i)=>{const n=i+1,c=tc[n]||0;return`<button class="tr${c?' on':''}${NF.tray==n?' sel':''}" data-a="ntray" data-k="${n}">${n}${c>1?'<sup>'+c+'</sup>':''}</button>`}).join('');
@@ -1199,7 +1351,7 @@ function nSeedPick(auto){const code=$('#nf_seed').value,box=$('#nf_si'),uw=$('#n
   const c=sCalc(s,NFORM.id),lv=sLevel(s,c),ex=sExp(s);
   box.innerHTML=`<div class="sinfo ${lv}"><b>${fmt(c.cur)} ${esc(eL(s.unit))}</b> <span>im Bestand</span>${+s.min?` · Min ${esc(s.min)}`:''}${s.brand?' · '+esc(s.brand):''}${s.germ?` · Keimfähigkeit ${esc(s.germ)} %`:''}${lv=='empty'?'<br>⚠ Bestand aufgebraucht':lv=='low'?'<br>⚠ Bestand niedrig':''}${ex=='expired'?'<br>⚠ Abgelaufen seit '+fd(s.expiry):ex=='soon'?'<br>⏳ Läuft ab am '+fdy(s.expiry):''}</div>`;
   uw.style.display=s.unit=='semillas'?'none':'grid';$('#nf_usedu').textContent=eL(s.unit);nFormAux()}
-function nForm(id,pre){const r=id?S.nursery[id]:null;NFORM={id:id||null,autoVar:false};const v=r||pre||{crop:'',variety:'',tray:'',seeds:'',sown:today(),out:'',note:'',seedCode:'',used:'',system:'Orgánico',germ:''};
+function nForm(id,pre){const r=id?nrows().find(x=>x.id===id):null;NFORM={id:id||null,autoVar:false,u:r?.u};const v=r||pre||{crop:'',variety:'',tray:'',seeds:'',sown:today(),out:'',note:'',seedCode:'',used:'',system:'Orgánico',germ:''};
   const known=CROPS.includes(v.crop),sel=v.crop?(known?v.crop:'__o'):'';
   const groups=Object.entries(CROP_GROUPS).map(([g,a])=>`<optgroup label="${g}">${a.map(c=>`<option value="${esc(c)}" ${sel==c?'selected':''}>${c}</option>`).join('')}</optgroup>`).join('');
   const chip=(f,val,tx)=>`<button type="button" class="chip" data-a="nchip" data-f="${f}" data-v="${val}">${tx}</button>`;
@@ -1214,12 +1366,12 @@ function nForm(id,pre){const r=id?S.nursery[id]:null;NFORM={id:id||null,autoVar:
    <label>Plastik-Nr. (1–100)<input id="nf_tray" type="number" inputmode="numeric" min="1" max="100" value="${esc(v.tray)}"></label><div class="cr" id="nf_trayc"></div>
    <label>Samen (Anzahl)<input id="nf_seeds" inputmode="numeric" value="${esc(v.seeds)}"></label><div class="cr">${[50,72,100,128,200].map(n=>chip('seeds',n,n)).join('')}</div>
    <label>Aussaat<input id="nf_sown" type="date" value="${v.sown||''}"></label><div class="cr">${chip('sown',0,'Heute')}${chip('sown',-1,'Gestern')}</div>
-   <label>Ausgepflanzt (leer = noch in Anzucht)<input id="nf_out" type="date" value="${v.out||''}"></label><div class="cr">${chip('out',0,'Heute')}${chip('out','','Leeren')}</div>
+   ${r?.targets?nurseryTargets(r)+'<input type="hidden" id="nf_out">':`<label>Ausgepflanzt (leer = noch in Anzucht)<input id="nf_out" type="date" value="${v.out||''}"></label><div class="cr">${chip('out',0,'Heute')}${chip('out','','Leeren')}</div>`}
    <label>Notizen<input id="nf_note" value="${esc(v.note)}" autocomplete="off"></label>
    <details class="nd2"><summary>Mehr Angaben</summary>
     <label>Anbausystem<select id="nf_sys">${SYSTEMS.map(x=>`<option value="${x}" ${(v.system||'Orgánico')==x?'selected':''}>${eL(x)}</option>`).join('')}</select></label>
     <label>Keimergebnis (%)<input id="nf_germ" inputmode="decimal" value="${esc(v.germ)}"></label></details>
-   <div class="nbtn"><button class="btn" data-a="nsave">Speichern</button>${r?'':'<button class="btn s" data-a="nsave2">Speichern & nächste</button>'}${r?`<button class="btn s dng" data-a="ndel" data-k="${id}">Zeile löschen</button>`:''}</div></div>`);
+   <div class="nbtn"><button class="btn" data-a="nsave">Speichern</button>${r?'':'<button class="btn s" data-a="nsave2">Speichern & nächste</button>'}${r&&!r.targets?`<button class="btn s dng" data-a="ndel" data-k="${id}">Zeile löschen</button>`:''}</div></div>`);
   $('#nf_crop').onchange=e=>{$('#nf_oth').style.display=e.target.value=='__o'?'grid':'none';nFormAux()};$('#nf_crop2').oninput=nFormAux;
   $('#nf_seed').onchange=()=>nSeedPick(true);$('#nf_var').oninput=()=>{NFORM.autoVar=false};
   nFormAux();if(v.seedCode)nSeedPick(false)}
@@ -1233,6 +1385,10 @@ function nSave(more){
     if(!(used>0))return toast(t('Bitte die verbrauchte Menge angeben'));
     const c=sCalc(s,NFORM.id);if(c.cur-used<0&&!confirm(t('Im Bestand sind nur')+' '+fmt(c.cur)+' '+eL(s.unit)+'. '+t('Trotzdem speichern?')))return}
   const id=NFORM.id||uid(),old=S.nursery[id]||{};
+  if(NFORM.id&&(old.del||old.u!==NFORM.u))return toast(t('Daten geändert – bitte neu öffnen'));
+  const linked=NFORM.id&&nrows().find(x=>x.id===id)?.targets;
+  if(linked&&(crop!==old.crop||out||linked.some(p=>p.plant<sown)||(seeds!==old.seeds&&!(+seeds>=old.usable))))
+    return toast(t('Zuordnung zu Feldlinien prüfen'));
   S.nursery[id]={...old,id,crop,variety,tray,seeds,sown,out,note,seedCode:s?code:'',used,system:$('#nf_sys').value,germ:$('#nf_germ').value.trim(),by:who()||old.by||'',u:Date.now()};persist();pushN(id);
   const o=tray!==''&&!out?nrows().find(q=>q.id!==id&&!q.out&&q.tray==tray):null;
   let warn='';if(s){const c2=sCalc(s),lv=sLevel(s,c2);if(lv=='empty')warn=' · ⚠ '+s.code+': '+t('Bestand aufgebraucht');else if(lv=='low')warn=' · ⚠ '+s.code+': '+t('nur noch')+' '+fmt(c2.cur)+' '+eL(s.unit)}
@@ -1381,8 +1537,8 @@ async function onAct2(el,a){
   else if(a=='nsave2')nSave(true);
   else if(a=='nchip'){const f=el.dataset.f,v=el.dataset.v,m={seeds:'nf_seeds',tray:'nf_tray',sown:'nf_sown',out:'nf_out',var:'nf_var'},inp=$('#'+m[f]);if(!inp)return;
     inp.value=(f=='sown'||f=='out')?(v===''?'':isoOf(Date.now()+(+v)*864e5)):v;nFormAux()}
-  else if(a=='ndel'){if(!confirm(t('Zeile wirklich löschen?')))return;const r=S.nursery[el.dataset.k];if(!r)return;S.nursery[el.dataset.k]={...r,del:true,u:Date.now()};persist();pushN(el.dataset.k);closeSheet()}
-  else if(a=='nout'){const r=S.nursery[el.dataset.k];if(!r)return;if(!r.out&&r.sown&&today()<r.sown)return toast(t('Auspflanzdatum liegt vor der Aussaat'));r.out=r.out?'':today();r.u=Date.now();persist();pushN(r.id);nHeadR();nListR()}
+  else if(a=='ndel'){if(nrows().find(x=>x.id===el.dataset.k)?.targets)return toast(t('Zuordnung zu Feldlinien prüfen'));if(!confirm(t('Zeile wirklich löschen?')))return;const r=S.nursery[el.dataset.k];if(!r)return;S.nursery[el.dataset.k]={...r,del:true,u:Date.now()};persist();pushN(el.dataset.k);closeSheet()}
+  else if(a=='nout')transplant(el.dataset.k);
   else if(a=='tour')tourStart();
   else if(a=='pdfopt')pdfSheet();
   else if(a=='doprint')printDoc($('#po_s').value,$('#po_y').value);
@@ -1436,7 +1592,7 @@ nursery:[
  ['#nq',`Suchen`,`Suche nach Kultur, Sorte, Plastik-Nummer oder Notiz.`,`Buscar`,`Busca por cultivo, variedad, número de plástico o nota.`],
  ['.bchips',`Filter`,`Alle, In Anzucht, Ausgepflanzt oder ein bestimmtes Jahr.`,`Filtros`,`Todas, En semillero, Trasplantadas o un año concreto.`],
  ['.nrow .nmain',`Eine Zeile`,`Links die Plastik-Nummer, dann Kultur, Sorte, Samenzahl und Aussaatdatum. Rechts steht, seit wie vielen Tagen die Aussaat läuft. Tippe darauf, um sie zu bearbeiten.`,`Una fila`,`A la izquierda el número de plástico, luego cultivo, variedad, número de semillas y fecha de siembra. A la derecha, los días que lleva sembrada. Tócala para editarla.`],
- ['.nrow .nok',`Ausgepflanzt`,`Mit dem ✓ markierst du eine Zeile als „heute ausgepflanzt“. Sie rutscht dann nach unten zu „Ausgepflanzt“.`,`Trasplantado`,`Con ✓ marcas una fila como «trasplantada hoy». Pasa entonces abajo, a «Trasplantado».`],
+ ['.nrow .nok',`Auspflanzen`,`Mit ✓ verteilst du Jungpflanzen auf Feldlinien. Restliche Pflanzen bleiben in Anzucht.`,`Trasplantar`,`Con ✓ distribuyes las plántulas entre líneas. Las restantes siguen en el semillero.`],
  ['#fab',`Neue Aussaat`,`Mit dem + trägst du eine neue Aussaat ein. Tippe darauf und sieh dir das Formular an – gespeichert wird erst, wenn du „Speichern“ tippst.`,`Nueva siembra`,`Con el + registras una nueva siembra. Tócalo y mira el formulario: no se guarda hasta que toques «Guardar».`,{tap:1,pre:noSheet}],
  ['#nf_seed',`Samen aus der Datenbank`,`Wähle hier die Samen, die du aussäst. Kultur und Sorte werden übernommen, der Verbrauch wird automatisch vom Bestand abgezogen – du siehst sofort, wie viel noch da ist, und bekommst eine Warnung, wenn es knapp wird.`,`Semillas de la base de datos`,`Elige aquí las semillas que siembras. Se copian el cultivo y la variedad y el consumo se descuenta automáticamente del stock: ves enseguida cuánto queda y recibes un aviso si se está acabando.`,{pre:formSheet}],
  ['#nf_crop',`Kultur`,`Wähle das Gemüse aus der Liste oder „Andere …“.`,`Cultivo`,`Elige la hortaliza de la lista u «Otro …».`,{pre:formSheet}],
@@ -1518,7 +1674,7 @@ const r3=x=>Math.round(x*1000)/1000;
 /* Berechnung (wie Excel): Zugänge = Eingänge + Korrektur +; Abgänge = Ausgänge + Aussaaten (Anzucht) + Korrektur − */
 function sCalc(s,exclRow){const mv=movesAll().filter(m=>m.code==s.code),sum=a=>a.reduce((x,m)=>x+numP(m.qty),0);
   const ent=sum(mv.filter(m=>m.type=='Entrada'||m.type=='Ajuste positivo')),neg=sum(mv.filter(m=>m.type=='Ajuste negativo')),outMv=sum(mv.filter(m=>m.type=='Salida'));
-  const sow=nrows().filter(r=>r.seedCode==s.code&&r.id!==exclRow).reduce((x,r)=>x+numP(r.used),0),init=numP(s.init),out=outMv+sow+neg;
+  const sow=rawNursery().filter(r=>r.seedCode==s.code&&r.id!==exclRow).reduce((x,r)=>x+numP(r.used),0),init=numP(s.init),out=outMv+sow+neg;
   return{init,ent,out,outMv,neg,sow,cur:r3(init+ent-out),tot:init+ent}}
 function sLevel(s,c){const min=numP(s.min);if(c.cur<=0)return'empty';if(min>0?c.cur<=min:(c.tot>0&&c.cur<=c.tot*.2))return'low';return'ok'}
 function sExp(s){if(!s.expiry)return'';return s.expiry<today()?'expired':s.expiry<=isoOf(Date.now()+90*864e5)?'soon':''}
