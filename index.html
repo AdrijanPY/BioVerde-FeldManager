@@ -384,7 +384,7 @@ const colorOf=c=>{let h=0;for(const ch of c||'')h=(h*31+ch.charCodeAt(0))%360;re
 
 /* ---------- Betriebsstruktur (laut Pflanzplan) ---------- */
 const ZONES=[{id:'1',n:17,len:8},{id:'1B',n:5,len:3},{id:'2',n:8,len:8.6},{id:'3',n:12,len:26},{id:'4',n:16,len:13.3},{id:'5',n:12,len:27},{id:'6',n:17,len:40},{id:'7',n:17,len:40}];
-const BEDW=0.3,VER=2,SK='bv2_data',APP_V='3.0';
+const BEDW=0.3,VER=2,SK='bv2_data',APP_V='3.1';
 const zrank=z=>{const i=ZONES.findIndex(x=>x.id==z);return i<0?99:i};
 const lenOf=z=>(ZONES.find(x=>x.id==z)||{len:0}).len;
 const fm1=n=>n.toFixed(1).replace('.',','),fm2=n=>n.toFixed(2).replace('.',',');
@@ -586,8 +586,8 @@ const ALLC={...CODES.d,...CODES.n,...CODES.p};
 let B={q:'',st:'',year:'',zone:'',crop:'',code:'',from:'',to:'',sort:'desc',mode:'zone',more:false};
 const BF=['st','year','zone','crop','code','from','to'];
 function entries(){const o=[];Object.values(DS().lines).forEach(l=>{const b={k:l.zone+'-'+l.line,zone:l.zone,line:l.line,note:l.note};
-  l.history.forEach(h=>o.push({...b,crop:h.crop,share:h.share,from:h.plant,to:h.done,tr:h.treatments||[],y:h.yield}));
-  l.plantings.forEach(p=>o.push({...b,crop:p.crop,share:p.share,from:p.plant,to:'',tr:l.treatments,cur:1,ready:eff(p)=='Erntebereit'}));
+  l.history.forEach(h=>o.push({...b,nurseryId:h.nurseryId,count:h.count,crop:h.crop,share:h.share,from:h.plant,to:h.done,tr:h.treatments||[],y:h.yield}));
+  l.plantings.forEach(p=>o.push({...b,nurseryId:p.nurseryId,count:p.count,crop:p.crop,share:p.share,from:p.plant,to:'',tr:l.treatments,cur:1,ready:eff(p)=='Erntebereit'}));
   if(!l.plantings.length&&l.treatments.length)o.push({...b,crop:'Vorbereitung (frei)',share:'',from:'',to:'',tr:l.treatments,cur:1,prep:1})});return o}
 const startOf=e=>e.from||e.tr.map(t=>t.d).sort()[0]||'';
 const hayE=e=>' '+['zone '+e.zone,'zone'+e.zone,'z'+e.zone,'l'+e.line,'linie'+e.line,e.crop,cropDisp(e.crop),e.share,e.y,e.note,e.cur?'läuft':'abgeerntet geerntet',
@@ -939,6 +939,10 @@ Samen|Semillas
 Aussaat liegt nach dem Auspflanzdatum|La siembra es posterior al trasplante
 Auspflanzdatum liegt vor der Aussaat|La fecha de trasplante es anterior a la siembra
 Aussaat|Fecha de siembra
+Auspflanzungen|Trasplantes
+Anzucht-ID|ID del semillero
+Feldlinien|Líneas de cultivo
+Ausgepflanzte Jungpflanzen|Plántulas trasplantadas
 Auspflanzen|Trasplantar
 Verwendbare Jungpflanzen insgesamt|Total de plántulas utilizables
 Jungpflanzen|Plántulas
@@ -1255,6 +1259,18 @@ function nurseryTargets(r){
 }
 const shares=['1/1','3/4','2/3','1/2','1/3','1/4'];
 const availableShares=l=>shares.filter(s=>shareF(s)<=freeCap(l)+.001);
+// Nur ein Vorschlag vor der ersten Buchung. Danach gilt die bestätigte Gesamtzahl.
+function suggestedPlants(r,limit){
+  if(r.usable!=null)return r.usable;
+  if(!limit)return '';
+  const rate=v=>{
+    const value=String(v??'').trim().replace(/%$/,'').trim().replace(',','.');
+    const n=Number(value);
+    return value!==''&&n>=0&&n<=100?n:null;
+  };
+  const pct=rate(r.germ)??(r.seedCode?rate(seedsAll().find(s=>s.code===r.seedCode)?.germ):null);
+  return pct===null?limit:Math.round(limit*pct/100);
+}
 function transplant(id){
   const r=nrows().find(x=>x.id===id);
   if(RO||!r||r.out)return;
@@ -1265,7 +1281,7 @@ function transplant(id){
     <form class="nfm" id="transplant">
     <div>Plastik ${esc(r.tray||'–')} · ${esc(r.variety)} · ${esc(r.seeds||'–')} Samen</div>
     ${nurseryTargets(r)}
-    <label>Verwendbare Jungpflanzen insgesamt<input name="usable" type="number" inputmode="numeric" min="1" max="${limit}" value="${esc(r.usable||limit)}" ${used?'readonly':''} required></label>
+    <label>Verwendbare Jungpflanzen insgesamt<input name="usable" type="number" inputmode="numeric" min="1" max="${limit}" value="${esc(suggestedPlants(r,limit))}" ${used?'readonly':''} required></label>
     <label>Pflanzdatum<input name="plant" type="date" min="${esc(r.sown)}" max="${today()}" value="${today()}" required></label>
     <div id="targets"></div>
     <button type="button" class="btn s" id="moreLine">+ Linie hinzufügen</button>
@@ -1493,23 +1509,44 @@ function pdfSheet(){const ys=allYears();
 
 /* ---------- Export Excel / CSV ---------- */
 const XLS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+// Die Anzucht bleibt eine Zeile pro Aussaat. Die separate Tabelle enthält
+// eine Zeile pro Auspflanzung und zählt auch bereits geerntete Linien.
+function originColumns(e){
+  const r=e.nurseryId?DS().nursery[e.nurseryId]:null;
+  return {[t('Anzucht-ID')]:e.nurseryId||'',[t('Artikelnummer')]:r?.seedCode||'',
+    [t('Plastik-Nr.')]:r?.tray??'',[t('Aussaat')]:fdy(r?.sown),
+    [t('Ausgepflanzte Jungpflanzen')]:e.nurseryId?e.count:''};
+}
+function transplantRows(rows,y){
+  return rows.filter(e=>e.nurseryId&&(!y||e.from?.slice(0,4)===y)).map(e=>({
+    ...originColumns(e),[t('Kultur')]:cropDisp(e.crop),[t('Zone')]:e.zone,[t('Linie')]:e.line,
+    [t('Anteil')]:e.share||'1/1',[t('Pflanzdatum')]:fdy(e.from),[t('Erntedatum')]:fdy(e.to),
+    [t('Status')]:t(e.cur?'Läuft':'Abgeerntet')
+  }));
+}
 function dataSets(y){
   const E=entries().filter(e=>!e.prep&&inYear(e,y)).sort((a,b)=>zrank(a.zone)-zrank(b.zone)||a.line-b.line||(a.from||'').localeCompare(b.from||''));
   const tf=(e,g)=>e.tr.filter(x=>grp(x.c)==g).map(x=>fdy(x.d)+' '+x.c+(x.n?' ('+x.n+')':'')).join('; ');
   const K=k=>t(k);
-  const cyc=E.map(e=>({[K('Zone')]:e.zone,[K('Linie')]:e.line,[K('Kultur')]:cropDisp(e.crop),[K('Anteil')]:e.share||'1/1',[K('Fläche m²')]:+(shareF(e.share)*lenOf(e.zone)*BEDW).toFixed(2),[K('Pflanzdatum')]:fdy(e.from),[K('Erntedatum')]:fdy(e.to),[K('Tage')]:days(e)||'',[K('Ertrag')]:e.y||'',[K('Dünger')]:tf(e,'d'),[K('Nutri Plus')]:tf(e,'n'),[K('Pflanzenschutz')]:tf(e,'p'),[K('Status')]:t(e.cur?'Läuft':'Abgeerntet'),[K('Notiz')]:e.note||''}));
+  const cyc=E.map(e=>({[K('Zone')]:e.zone,[K('Linie')]:e.line,[K('Kultur')]:cropDisp(e.crop),[K('Anteil')]:e.share||'1/1',[K('Fläche m²')]:+(shareF(e.share)*lenOf(e.zone)*BEDW).toFixed(2),[K('Pflanzdatum')]:fdy(e.from),[K('Erntedatum')]:fdy(e.to),[K('Tage')]:days(e)||'',[K('Ertrag')]:e.y||'',[K('Dünger')]:tf(e,'d'),[K('Nutri Plus')]:tf(e,'n'),[K('Pflanzenschutz')]:tf(e,'p'),[K('Status')]:t(e.cur?'Läuft':'Abgeerntet'),[K('Notiz')]:e.note||'',...originColumns(e)}));
   const seen=new Map();entries().forEach(e=>e.tr.forEach(x=>{if(y&&x.d.slice(0,4)!=y)return;const k=e.k+'|'+x.c+'|'+x.d+'|'+(x.n||'');if(!seen.has(k))seen.set(k,{e,x})}));
   const tre=[...seen.values()].sort((a,b)=>a.x.d.localeCompare(b.x.d)).map(({e,x})=>({[K('Datum')]:fdy(x.d),[K('Zone')]:e.zone,[K('Linie')]:e.line,[K('Kultur')]:cropDisp(e.crop),[K('Kürzel')]:x.c,[K('Mittel')]:t(ALLC[x.c]||x.c),[K('Kategorie')]:t({d:'Dünger',n:'Nutri Plus',p:'Pflanzenschutz'}[grp(x.c)]),[K('Notiz / Dosis')]:x.n||'',[K('Eingetragen von')]:x.by||''}));
-  const nur=nrows().filter(r=>!y||[r.sown,r.out].filter(Boolean).some(d=>d.slice(0,4)==y)).sort((a,b)=>(a.sown||'').localeCompare(b.sown||'')).map(r=>({[K('Kultur')]:cropDisp(r.crop),[K('Sorte / Marke / Genetik')]:r.variety||'',[K('Plastik-Nr.')]:r.tray,[K('Samen (Anzahl)')]:r.seeds,[K('Aussaat')]:fdy(r.sown),[K('Ausgepflanzt')]:fdy(r.out),[K('Tage bis Auspflanzung')]:r.sown&&r.out?Math.round((new Date(r.out)-new Date(r.sown))/864e5):'',[K('Notizen')]:r.note||'',[K('Eingetragen von')]:r.by||''}));
+  const linked=new Set(E.map(e=>e.nurseryId).filter(Boolean));
+  const nur=nrows().filter(r=>!y||linked.has(r.id)||[r.sown,r.out].filter(Boolean).some(d=>d.slice(0,4)==y)).sort((a,b)=>(a.sown||'').localeCompare(b.sown||'')).map(r=>({[K('Kultur')]:cropDisp(r.crop),[K('Sorte / Marke / Genetik')]:r.variety||'',[K('Plastik-Nr.')]:r.tray,[K('Samen (Anzahl)')]:r.seeds,[K('Aussaat')]:fdy(r.sown),[K('Ausgepflanzt')]:fdy(r.out),[K('Tage bis Auspflanzung')]:r.sown&&r.out?Math.round((new Date(r.out)-new Date(r.sown))/864e5):'',[K('Notizen')]:r.note||'',[K('Eingetragen von')]:r.by||'',
+    [K('Anzucht-ID')]:r.id,[K('Artikelnummer')]:r.seedCode||'',[K('Keimergebnis')]:r.germ??'',
+    [K('Verwendbare Jungpflanzen insgesamt')]:r.usable??'',
+    [K('Ausgepflanzte Jungpflanzen')]:r.targets?.reduce((n,p)=>n+p.count,0)??'',
+    [K('Feldlinien')]:(r.targets||[]).map(p=>p.zone+'-'+p.line+' ('+p.count+', '+fdy(p.plant)+')').join('; ')
+  }));
   const cm={};E.forEach(e=>{const c=cm[e.crop]=cm[e.crop]||{n:0,h:0,d:[],y:{}};c.n++;if(!e.cur)c.h++;if(days(e))c.d.push(days(e));const p=pY(e.y);if(p)c.y[p.u]=(c.y[p.u]||0)+p.v});
   const sum=Object.entries(cm).sort((a,b)=>b[1].n-a[1].n).map(([k,c])=>({[K('Kultur')]:cropDisp(k),[K('Durchgänge')]:c.n,[K('Abgeerntet')]:c.h,[K('Ø Tage bis Ernte')]:c.d.length?Math.round(c.d.reduce((a,b)=>a+b)/c.d.length):'',[K('Ertrag')]:Object.entries(c.y).map(([u,v])=>fmt(v)+' '+u).join(', ')}));
   const sed=seedsAll().sort((a,b)=>String(a.code).localeCompare(b.code)).map(s=>{const c=sCalc(s),lv=sLevel(s,c),ex=sExp(s);return{[FH('code')]:s.code,[FH('crop')]:cropDisp(s.crop),[FH('variety')]:s.variety||'',[FH('type')]:eL(s.type||''),[FH('brand')]:s.brand||'',[FH('pres')]:s.pres||'',[FH('unit')]:eL(s.unit),[FH('init')]:c.init,[FH('ent')]:c.ent,[FH('out')]:c.out,[FH('cur')]:c.cur,[FH('min')]:numP(s.min)||'',[FH('bought')]:fdy(s.bought),[FH('expiry')]:fdy(s.expiry),[FH('germ')]:s.germ||'',[FH('price')]:s.price||'',[FH('note')]:s.note||'',[K('Warnung')]:[lv=='empty'?t('Leer'):lv=='low'?t('Niedrig'):'',ex=='expired'?t('Abgelaufen'):ex=='soon'?t('Läuft ab'):''].filter(Boolean).join(' · ')}});
   const mov=movesAll().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(m=>{const s=seedsAll().find(x=>x.code==m.code);return{[K('Datum')]:fdy(m.date),[K('Artikelnummer')]:m.code,[K('Gemüse')]:s?cropDisp(s.crop):'',[K('Sorte')]:s?s.variety:'',[K('Art der Bewegung')]:eL(m.type),[K('Menge')]:numP(m.qty),[K('Einheit')]:s?eL(s.unit):'',[K('Grund / Beleg')]:m.reason||'',[K('Lieferant / Ziel')]:m.party||'',[K('Bemerkungen')]:m.note||''}});
-  return{cyc,tre,nur,sum,sed,mov}}
+  return{cyc,tre,nur,sum,sed,mov,plants:transplantRows(E,y)}}
 const csvOf=rows=>{if(!rows.length)return'';const hs=Object.keys(rows[0]),q=v=>{const s=String(v??'');return/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};return'\ufeff'+[hs.map(q).join(';'),...rows.map(r=>hs.map(h=>q(r[h])).join(';'))].join('\r\n')};
 async function doExport(y,kind,fmtx){
   const D=dataSets(y),tag=(RO&&ARID?'Archiv_':'')+(y||'alle');
-  const L={cyc:['Durchgänge',D.cyc],tre:['Behandlungen',D.tre],nur:['Anzucht',D.nur],sum:['Zusammenfassung',D.sum],sed:['Samenbestand',D.sed],mov:['Bewegungen',D.mov]};
+  const L={cyc:['Durchgänge',D.cyc],tre:['Behandlungen',D.tre],nur:['Anzucht',D.nur],sum:['Zusammenfassung',D.sum],sed:['Samenbestand',D.sed],mov:['Bewegungen',D.mov],plants:['Auspflanzungen',D.plants]};
   if(fmtx=='csv'){if(kind=='all')return toast(t('CSV: bitte einen einzelnen Datensatz wählen'));const [n,rows]=L[kind];if(!rows.length)return toast(t('Keine Daten zum Exportieren'));
     DL('BioVerde_'+n+'_'+tag+'.csv',new Blob([csvOf(rows)],{type:'text/csv;charset=utf-8'}));return}
   try{if(!window.XLSX)await loadScript(XLS)}catch(e){return toast(t('Excel-Modul nicht ladbar (Internet nötig) – bitte CSV wählen'))}
@@ -1519,7 +1556,7 @@ async function doExport(y,kind,fmtx){
 function expSheet(){const ys=allYears();
   openSheet(`<div class="sh"><h2>Export Excel / CSV</h2><button class="ib" data-a="close">✕</button></div>
   <div class="fm"><label class="w">Jahr<select id="ex_y"><option value="">Alle Jahre</option>${ys.map(y=>`<option value="${y}" ${RO&&ARID&&AR[ARID]&&AR[ARID].year==y?'selected':''}>${y}</option>`).join('')}</select></label>
-  <label class="w">Daten<select id="ex_k"><option value="all">Alles (nur Excel, mehrere Blätter)</option><option value="cyc">Durchgänge</option><option value="tre">Behandlungen</option><option value="nur">Anzucht</option><option value="sed">Samenbestand</option><option value="mov">Bewegungen (Samen)</option><option value="sum">Zusammenfassung je Kultur</option></select></label>
+  <label class="w">Daten<select id="ex_k"><option value="all">Alles (nur Excel, mehrere Blätter)</option><option value="cyc">Durchgänge</option><option value="tre">Behandlungen</option><option value="nur">Anzucht</option><option value="plants">Auspflanzungen</option><option value="sed">Samenbestand</option><option value="mov">Bewegungen (Samen)</option><option value="sum">Zusammenfassung je Kultur</option></select></label>
   <label class="w">Format<select id="ex_f"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV (Excel-kompatibel)</option></select></label>
   <button class="btn w" data-a="doexp">Herunterladen</button></div>`)}
 
@@ -1981,7 +2018,7 @@ async function exportSeedXlsx(){
   XLSX.utils.book_append_sheet(wb,mkSheet(H('SAMENBESTAND','INVENTARIO DE SEMILLAS'),H('Ein Artikel pro Zeile. Zugänge, Abgänge und aktueller Bestand werden automatisch berechnet (inkl. Aussaaten aus der Anzucht).','Una fila por artículo. Entradas, salidas y stock actual se calculan automáticamente (incl. siembras del semillero).'),FLD.map(f=>FH(f[0])),stockRows,[16,18,22,14,16,22,12,14,12,12,16,14,14,14,14,18,26],[12,13]),SN.st);
   const sd=c=>{const s=seeds.find(x=>x.code==c);return s?[cropDisp(s.crop),s.variety]:['','']};
   XLSX.utils.book_append_sheet(wb,mkSheet(H('BEWEGUNGEN','REGISTRO DE MOVIMIENTOS'),H('Eingänge, Ausgänge und Korrekturen. Dieselbe Artikelnummer wie im Bestand verwenden.','Registra entradas, salidas y ajustes. Usa el mismo Código que en Stock.'),[H('Datum','Fecha'),H('Artikelnummer','Código'),H('Gemüse','Hortaliza'),H('Sorte','Variedad / genética'),H('Art der Bewegung','Tipo de movimiento'),H('Menge','Cantidad'),H('Grund / Beleg','Motivo / documento'),H('Lieferant / Ziel','Proveedor / destino'),H('Charge','Lote'),H('Bemerkungen','Observaciones')],mv.map(m=>{const [h,v]=sd(m.code);return[m.date,m.code,h,v,eL(m.type),numP(m.qty),m.reason,m.party,'',m.note]}),[16,16,18,22,22,12,25,22,12,27],[0]),SN.mv);
-  XLSX.utils.book_append_sheet(wb,mkSheet(H('AUSSAATEN','REGISTRO DE SIEMBRAS'),H('Aus der Anzucht – wird automatisch vom Bestand abgezogen.','Desde el semillero: se descuenta automáticamente del stock.'),[H('Aussaatdatum','Fecha de siembra'),H('Artikelnummer','Código'),H('Gemüse','Hortaliza'),H('Sorte','Variedad / genética'),H('Plastik / Sektor','Sector / parcela / bandeja'),H('Verbrauchte Menge','Cantidad utilizada'),H('Einheit','Unidad'),H('Anbausystem','Sistema de cultivo'),H('Charge','Lote'),H('Keimergebnis','Germinación / resultado'),H('Bemerkungen','Observaciones')],sw.map(r=>{const s=seeds.find(x=>x.code==r.seedCode);return[r.sown,r.seedCode,cropDisp(r.crop),r.variety,r.tray!==''?String(r.tray):'',numP(r.used),s?eL(s.unit):'',eL(r.system||''),'',r.germ,r.note]}),[17,16,18,22,20,18,12,18,12,20,27],[0]),SN.sw);
+  XLSX.utils.book_append_sheet(wb,mkSheet(H('AUSSAATEN','REGISTRO DE SIEMBRAS'),H('Aus der Anzucht – wird automatisch vom Bestand abgezogen.','Desde el semillero: se descuenta automáticamente del stock.'),[H('Aussaatdatum','Fecha de siembra'),H('Artikelnummer','Código'),H('Gemüse','Hortaliza'),H('Sorte','Variedad / genética'),H('Plastik / Sektor','Sector / parcela / bandeja'),H('Verbrauchte Menge','Cantidad utilizada'),H('Einheit','Unidad'),H('Anbausystem','Sistema de cultivo'),H('Charge','Lote'),H('Keimergebnis','Germinación / resultado'),H('Bemerkungen','Observaciones'),t('Anzucht-ID')],sw.map(r=>{const s=seeds.find(x=>x.code==r.seedCode);return[r.sown,r.seedCode,cropDisp(r.crop),r.variety,r.tray!==''?String(r.tray):'',numP(r.used),s?eL(s.unit):'',eL(r.system||''),'',r.germ,r.note,r.id]}),[17,16,18,22,20,18,12,18,12,20,27,18],[0]),SN.sw);
   const info=seeds.map(sInfo),R=(l,f,v)=>[l,{f,v}];
   const res=[[H('ÜBERSICHT DES BESTANDS','RESUMEN DEL INVENTARIO')],[],[H('Kennzahl','Indicador'),H('Ergebnis','Resultado')],
     R(H('Artikel','Artículos registrados'),`COUNTA(${SN.st}!A5:A204)`,seeds.length),
@@ -1990,6 +2027,8 @@ async function exportSeedXlsx(){
     R(H('Laufen in den nächsten 90 Tagen ab','Vencen en los próximos 90 días'),`COUNTIFS(${SN.st}!A5:A204,"<>",${SN.st}!N5:N204,">="&TODAY(),${SN.st}!N5:N204,"<="&TODAY()+90)`,info.filter(x=>x.ex=='soon').length),
     R(H('Bewegungen','Movimientos registrados'),`COUNTA(${SN.mv}!A5:A204)`,mv.length),R(H('Aussaaten','Siembras registradas'),`COUNTA(${SN.sw}!A5:A204)`,sw.length)];
   const wr=XLSX.utils.aoa_to_sheet(res.map(r=>r.map(c=>c&&c.f!==undefined?'':c)));res.forEach((r,i)=>r.forEach((c,j)=>{if(c&&c.f!==undefined)wr[XLSX.utils.encode_cell({r:i,c:j})]={t:'n',f:c.f,v:c.v}}));wr['!cols']=[{wch:52},{wch:18}];XLSX.utils.book_append_sheet(wb,wr,SN.rs);
+  const plants=transplantRows(entries()).filter(row=>row[t('Artikelnummer')]);
+  if(plants.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(plants),t('Auspflanzungen'));
   XLSX.writeFile(wb,(es?'Inventario_semillas_BioVerde_':'Samenbestand_BioVerde_')+today()+'.xlsx')}
 async function importSeedXlsx(file){
   try{await loadXls()}catch(e){return toast(t('Excel-Modul nicht ladbar (Internet nötig) – bitte CSV wählen'))}
