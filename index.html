@@ -253,12 +253,25 @@ body[data-v=nursery] #fab,body[data-v=seeds] #fab{display:grid}body.ro #fab{disp
 @keyframes tring{0%,100%{outline-offset:0}50%{outline-offset:6px}}
 #tour .tc{position:absolute;overflow:auto;overscroll-behavior:contain;background:#fff;border-radius:18px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1);color:var(--ink)}
 #tour .tdots{display:flex;gap:4px;margin-bottom:10px}#tour .tdots i{flex:1;height:3px;border-radius:3px;background:var(--line)}#tour .tdots i.dn{background:var(--gm)}#tour .tdots i.on{background:var(--g)}
+#tour.seed-guide .tc{display:flex;flex-direction:column}
+#tour.seed-guide .tx{overflow:auto;overscroll-behavior:contain}
+#tour.seed-guide .tb{touch-action:none}
+#tour .topics{display:flex;min-width:0;align-items:center;gap:8px;margin-bottom:10px}
+#tour .topics select{flex:1;background:var(--gl);color:var(--gd);font-weight:700;padding:6px}
+#tour .topics small{color:var(--mut);white-space:nowrap}
 #tour .tt{display:block;font-family:var(--serif);font-size:18px;color:var(--gd);margin-bottom:4px}
 #tour .tx{margin:0;font-size:14.5px;line-height:1.45;color:#33423a}
 #tour .th{font-size:12.5px;font-weight:700;color:var(--au);margin-top:8px}#tour .th:empty{display:none}
 #tour .tf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}#tour .tf span{display:flex;gap:8px}
 #tour .tlink{color:var(--mut);font-size:13px;font-weight:600;padding:8px 4px}
 
+@media(max-height:480px) and (min-width:520px){
+ #tour.seed-guide .tc{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:6px 10px;padding:8px 12px}
+ #tour.seed-guide .tf{grid-area:1 / 2;margin:0}
+ #tour.seed-guide .topics{margin:0}
+ #tour.seed-guide .tx{grid-column:1/-1;font-size:14px;line-height:1.35}
+ #tour.seed-guide .tt,#tour.seed-guide .th{display:none}
+}
 #nav button{position:relative}
 .nb{position:absolute;top:5px;left:calc(50% + 7px);min-width:17px;height:17px;border-radius:9px;background:#d33;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px}.nb[hidden]{display:none}
 .kpi.w{background:#fff4e0;border-color:#f0d9a6}
@@ -1668,37 +1681,83 @@ stats:[
 const TL=()=>LANG=='es'?{end:'Salir',prev:'Atrás',next:'Siguiente',done:'Terminar',tap:'👆 Toca el elemento marcado',step:'Paso'}:{end:'Beenden',prev:'Zurück',next:'Weiter',done:'Fertig',tap:'👆 Tippe auf das markierte Element',step:'Schritt'};
 let TR_=null;
 function tourHint(){const b=$('#bTour');if(!b)return;let seen=1;try{seen=localStorage['bv_tour_'+V]}catch(e){}b.classList.toggle('pulse',!!TOURS[V]&&!seen)}
-function tourStart(){document.querySelector('header').classList.remove('compact');const list=TOURS[V];if(!list)return;tourEnd();noSheet();try{localStorage['bv_tour_'+V]=1}catch(e){}tourHint();
+function tourStart(){document.querySelector('header').classList.remove('compact');const tour=TOURS[V];if(!tour)return;tourEnd();noSheet();
+  const list=typeof tour==='function'?tour():tour;try{localStorage['bv_tour_'+V]=1}catch(e){}tourHint();
   const d=document.createElement('div');d.id='tour';d.setAttribute('data-nt','');const L=TL();
   d.innerHTML=`<div class="tb"></div><div class="ts"></div><div class="tc" role="dialog" aria-live="polite"><div class="tdots"></div><b class="tt"></b><p class="tx"></p><div class="th"></div><div class="tf"><button type="button" class="tlink" data-tt="end">${L.end}</button><span><button type="button" class="btn s sm" data-tt="prev">${L.prev}</button><button type="button" class="btn sm" data-tt="next">${L.next}</button></span></div></div>`;
   document.body.appendChild(d);TR_={steps:list,i:-1,el:d};
+  if(V==='seeds')setupSeedGuide(TR_);
   d.addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!b||!TR_)return;const a=b.dataset.tt;if(a=='end')tourEnd();else if(a=='next')tourGo(TR_.i+1,1);else tourGo(TR_.i-1,-1)});
   document.addEventListener('keydown',tourKey);document.addEventListener('click',tourTap,true);addEventListener('resize',tourRe);tourGo(0,1)}
+function setupSeedGuide(T){
+  const picker=document.createElement('select'),bar=document.createElement('div');
+  T.el.classList.add('seed-guide');
+  bar.className='topics';
+  picker.setAttribute('aria-label',LANG==='es'?'Elegir tema':'Thema wählen');
+  let group;
+  T.steps.forEach((step,i)=>{
+    const section=step[5].section;
+    if(!group||group.label!==section){
+      group=document.createElement('optgroup');group.label=section;picker.append(group);
+    }
+    group.append(new Option(step[LANG==='es'?3:1],String(i)));
+  });
+  const count=document.createElement('small');
+  bar.append(picker,count);
+  T.el.querySelector('.tdots').replaceWith(bar);
+  picker.onchange=()=>tourGo(+picker.value,1);
+  const seg=SD.seg;
+  // Eingaben im Beispiel dürfen auch per Tastatur keine Buchung auslösen.
+  sheet.inert=true;
+  T.cleanup=()=>{
+    seedSection(seg);
+    sheet.replaceChildren();
+    sheet.inert=false;
+  };
+  T.update=()=>{
+    picker.value=String(T.i);
+    count.textContent=(T.i+1)+' / '+T.steps.length;
+  };
+}
 async function tourGo(i,dir){const T=TR_;if(!T||T.busy)return;T.busy=1;
   try{for(;i>=0&&i<T.steps.length;i+=dir){const st=T.steps[i],o=st[5]||{};try{o.pre&&o.pre()}catch(e){}await new Promise(r=>setTimeout(r,90));if(TR_!==T)return;
-      const el=document.querySelector(st[0]);if(el&&el.getClientRects().length){T.i=i;if(el.scrollIntoView)el.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,100));if(TR_!==T)return;tourPlace(st,el);return}}
+      const el=document.querySelector(st[0]);if(!el||!el.getClientRects().length)continue;
+      T.i=i;
+      if(o.section&&sheet.contains(el)){
+        // Erst nach der Öffnungsanimation messen, auch beim direkten Themenwechsel.
+        await Promise.allSettled((sheet.getAnimations?.()||[]).map(a=>a.finished));
+        if(TR_!==T)return;
+        sheet.scrollTop+=el.getBoundingClientRect().top-sheet.getBoundingClientRect().top-38;
+      }else el.scrollIntoView({block:'center'});
+      await new Promise(r=>setTimeout(r,100));if(TR_!==T)return;tourPlace(st,el);return}
     if(dir>0)tourEnd()}finally{if(TR_===T)T.busy=0}}
 function tourPlace(st,el){const T=TR_,d=T.el,L=TL(),es=LANG=='es',o=st[5]||{},r=el.getBoundingClientRect(),pad=8;
   const sp=d.querySelector('.ts');sp.style.cssText=`left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`;sp.classList.toggle('tp',!!o.tap);
   // Nur das hervorgehobene Ziel darf durch die Tour ausgelöst werden.
   sp.style.pointerEvents=o.tap?'auto':'none';
   sp.onclick=o.tap?()=>{if(TR_===T&&!T.busy)el.click()}:null;
-  d.querySelector('.tt').textContent=es?st[3]:st[1];d.querySelector('.tx').textContent=es?st[4]:st[2];
-  d.querySelector('.tdots').innerHTML=T.steps.map((_,k)=>`<i class="${k==T.i?'on':k<T.i?'dn':''}"></i>`).join('');
+  const text=d.querySelector('.tx');text.textContent=es?st[4]:st[2];text.scrollTop=0;
+  if(T.update)T.update();
+  else{
+    d.querySelector('.tt').textContent=es?st[3]:st[1];
+    d.querySelector('.tdots').innerHTML=T.steps.map((_,k)=>`<i class="${k==T.i?'on':k<T.i?'dn':''}"></i>`).join('');
+  }
   d.querySelector('.th').textContent=o.tap?L.tap:'';
   const nx=d.querySelector('[data-tt=next]'),pv=d.querySelector('[data-tt=prev]');nx.textContent=T.i==T.steps.length-1?L.done:L.next;pv.style.visibility=T.i==0?'hidden':'visible';
-  const c=d.querySelector('.tc'),W=Math.min(innerWidth-24,360),vh=innerHeight;c.style.width=W+'px';
+  const wide=o.section&&matchMedia('(max-height:480px) and (min-width:520px)').matches;
+  const c=d.querySelector('.tc'),W=Math.min(innerWidth-24,wide?640:360),vh=innerHeight;c.style.width=W+'px';
   const cy=r.top+r.height/2,space=cy<vh/2?vh-r.bottom:r.top;
-  c.style.maxHeight=(o.tap?Math.max(100,space-pad-24):vh-20)+'px';
+  const minHeight=o.section?(wide?140:210):100;
+  c.style.maxHeight=Math.min(vh-20,o.tap||o.section?Math.max(minHeight,space-pad-24):vh-20)+'px';
   c.scrollTop=0;
   const ch=c.offsetHeight;
   let top=r.height>vh*.5?vh-ch-12:(cy<vh/2?r.bottom+pad+14:r.top-pad-14-ch);top=Math.max(10,Math.min(top,vh-ch-10));
   c.style.left=Math.max(12,Math.min(r.left+r.width/2-W/2,innerWidth-W-12))+'px';c.style.top=top+'px'}
 function tourTap(e){const T=TR_;if(!T||T.i<0||e.target.closest('#tour'))return;const st=T.steps[T.i],o=st&&st[5];if(!(o&&o.tap))return;const el=document.querySelector(st[0]);if(el&&el.contains(e.target))setTimeout(()=>{if(TR_===T)tourGo(T.i+1,1)},380)}
 function tourRe(){const T=TR_;if(!T||T.i<0)return;const st=T.steps[T.i],el=document.querySelector(st[0]);if(el)tourPlace(st,el)}
-function tourKey(e){if(!TR_)return;if(e.key=='Escape')tourEnd();else if(e.key=='ArrowRight')tourGo(TR_.i+1,1);else if(e.key=='ArrowLeft')tourGo(TR_.i-1,-1)}
+function tourKey(e){if(!TR_||(e.target.tagName==='SELECT'&&e.key!=='Escape'))return;if(e.key=='Escape')tourEnd();else if(e.key=='ArrowRight')tourGo(TR_.i+1,1);else if(e.key=='ArrowLeft')tourGo(TR_.i-1,-1)}
 function tourEnd(){const T=TR_;if(!T)return;TR_=null;document.removeEventListener('keydown',tourKey);document.removeEventListener('click',tourTap,true);removeEventListener('resize',tourRe);
-  T.el.classList.add('out');setTimeout(()=>T.el.remove(),260);if(tSheet())closeSheet()}
+  T.cleanup?.();T.el.classList.add('out');setTimeout(()=>T.el.remove(),260);if(tSheet())closeSheet()}
 
 /* ---------- Mobile: Kopfzeile einklappen, Sheet nach unten wischen ---------- */
 (function(){
@@ -1984,25 +2043,130 @@ async function onAct3(el,a){
 const A3=new Set(['sseg','sset','sbr','sadd','sopen','sedit','ssave','sdel','smove','sow','mform','msave','mdel','schip','sxl','sim']);
 
 
-const seedSheet=()=>{if(!(tSheet()&&document.querySelector('.sstock'))){const x=seedsAll()[0];if(x)sOpen(x.id)}};
-const seedForm=()=>{if(!(tSheet()&&document.querySelector('#sf_code')))sForm(null)};
-const segStock=()=>{noSheet();if(SD.seg!='stock'){SD.seg='stock';renderSeeds()}};
-TOURS.seeds=[
- ['.seg',`Drei Bereiche`,`„Bestand“ ist deine Samendatenbank, „Bewegungen“ erfasst Zugänge, Ausgänge und Korrekturen, „Aussaaten“ zeigt, was die Anzucht vom Bestand abgezogen hat.`,`Tres secciones`,`«Stock» es tu base de datos de semillas, «Movimientos» registra entradas, salidas y ajustes, y «Siembras» muestra lo que el semillero ha descontado del stock.`,{pre:segStock}],
- ['#sb .kpis',`Übersicht`,`Artikel, niedrige Bestände, abgelaufene und bald ablaufende Samen auf einen Blick.`,`Resumen`,`Artículos, stocks bajos, semillas vencidas y a punto de vencer de un vistazo.`],
- ['#sb .sc',`Warnungen`,`Hier meldet die App leere und fast leere Samen (mit Marke), abgelaufene und bald ablaufende. Tippe auf eine Warnung, um den Artikel zu öffnen. Ist eine Marke mehrfach betroffen, erscheint ein Marken-Chip.`,`Alertas`,`Aquí la app avisa de semillas agotadas o casi agotadas (con la marca), vencidas y próximas a vencer. Toca una alerta para abrir el artículo. Si una marca tiene varias, aparece una etiqueta de marca.`],
- ['#sq',`Suchen`,`Suche nach Artikelnummer, Sorte oder Marke.`,`Buscar`,`Busca por código, variedad o marca.`],
- ['.bchips',`Filter`,`Alle, Niedrig, Leer, Läuft ab oder Abgelaufen – darunter filterst du nach Marke.`,`Filtros`,`Todas, Bajo, Agotado, Por vencer o Vencido; debajo filtras por marca.`],
- ['#sl .scard',`Ein Artikel`,`Links die Artikelnummer, dann Gemüse, Sorte, Marke und Verpackung. Der Balken zeigt, wie viel von der Gesamtmenge noch da ist – orange = niedrig, rot = leer. Tippe darauf, um Details und Verlauf zu sehen.`,`Un artículo`,`A la izquierda el código, luego hortaliza, variedad, marca y presentación. La barra muestra cuánto queda del total: naranja = bajo, rojo = agotado. Tócalo para ver detalles e historial.`,{pre:noSheet}],
- ['.sheet .sstock',`Bestand im Detail`,`Aktueller Bestand, Anfangsbestand, Zugänge und Abgänge. In den Abgängen stecken Ausgänge, Aussaaten aus der Anzucht und negative Korrekturen.`,`Stock al detalle`,`Stock actual, inicial, entradas y salidas. En las salidas van las salidas, las siembras del semillero y los ajustes negativos.`,{pre:seedSheet}],
- ['.sheet .sact',`Schnell buchen`,`Mit einem Tap erfasst du einen Zugang, Ausgang oder eine Korrektur – oder startest direkt eine Aussaat in der Anzucht mit diesem Artikel.`,`Registrar rápido`,`Con un toque registras una entrada, salida o ajuste, o inicias directamente una siembra en el semillero con este artículo.`,{pre:seedSheet}],
- ['#fab',`Neuer Artikel`,`Mit dem + legst du einen neuen Artikel an (bei „Bewegungen“ eine neue Bewegung, bei „Aussaaten“ eine neue Aussaat). Tippe darauf und sieh dir das Formular an.`,`Nuevo artículo`,`Con el + creas un nuevo artículo (en «Movimientos» un movimiento, en «Siembras» una siembra). Tócalo y mira el formulario.`,{tap:1,pre:segStock}],
- ['#sf_code',`Artikelnummer`,`Jeder Artikel bekommt einen eigenen Code, z. B. TOM-001. Die App schlägt ihn nach dem Gemüse vor, du kannst ihn ändern.`,`Código`,`Cada artículo tiene su propio código, p. ej. TOM-001. La app lo propone según la hortaliza y puedes cambiarlo.`,{pre:seedForm}],
- ['#sf_brand',`Marke`,`Trage die Marke ein. Schon benutzte Marken erscheinen darunter als Schnellauswahl – so bleibt die Schreibweise einheitlich und du kannst später nach Marke filtern.`,`Marca`,`Escribe la marca. Las marcas ya usadas aparecen debajo como atajo, así la escritura es uniforme y luego puedes filtrar por marca.`,{pre:seedForm}],
- ['#sf_min',`Mindestbestand`,`Unterschreitet der Bestand diese Menge, warnt die App. Ohne Angabe warnt sie bei 20 % der Gesamtmenge.`,`Stock mínimo`,`Si el stock baja de esta cantidad, la app avisa. Sin valor, avisa al 20 % de la cantidad total.`,{pre:seedForm}],
- ['#nav [data-k=nursery]',`Verbindung zur Anzucht`,`Beim Eintragen einer Aussaat in der Anzucht wählst du die Samen aus dieser Datenbank. Der Verbrauch wird automatisch abgezogen – du musst ihn nicht zusätzlich als Ausgang erfassen.`,`Conexión con el semillero`,`Al registrar una siembra en el semillero eliges las semillas de esta base de datos. El consumo se descuenta automáticamente; no hace falta registrarlo además como salida.`,{pre:noSheet}],
- ['#bMenu',`Excel`,`Im Menü exportierst du die Samendatenbank als Excel-Datei (mit Formeln) oder importierst eine vorhandene Excel-Datei.`,`Excel`,`En el menú exportas la base de datos como archivo Excel (con fórmulas) o importas un archivo Excel existente.`]
-];
+/* Das Beispiel verwendet das echte Formular, ohne einen Artikel anzulegen. */
+function seedExample(){
+  if(tSheet()&&$('#sf_code'))return;
+  const es=LANG==='es';
+  sForm(null,{crop:'Mangold',variety:'Bright Lights',type:'Polinización abierta',
+    brand:es?'Marca de ejemplo':'Beispielmarke',pres:es?'Sobre de 500 semillas':'Tütchen mit 500 Samen',
+    unit:'semillas',init:1000,min:200,bought:today(),expiry:isoOf(Date.now()+365*864e5),
+    germ:'90',price:'0,01',note:es?'Lote 24, estante B':'Charge 24, Regal B'});
+}
+function seedSection(seg){
+  noSheet();
+  if(SD.seg!==seg){SD.seg=seg;renderSeeds()}
+}
+function seedMovement(){
+  if(tSheet()&&$('#mf_code'))return;
+  const s=seedsAll()[0];
+  if(s)mForm(null,{code:s.code,type:'Entrada',date:today()});
+}
+function seedTour(){
+  const steps=[],stock=()=>seedSection('stock'),moves=()=>seedSection('moves'),sow=()=>seedSection('sow');
+  function topic(de,es,pre,items){
+    const section=LANG==='es'?es:de;
+    for(const [target,title,text,titulo,ayuda] of items)
+      steps.push([target,title,text,titulo,ayuda,{pre,section}]);
+  }
+  topic('Übersicht','Resumen',stock,[
+    ['.seg','Samen verwalten','Wähle oben in der Anleitung direkt ein Thema oder gehe Schritt für Schritt weiter. Am Beispiel Mangold siehst du, wie du einen Artikel anlegst. Die Tour speichert nichts.',
+     'Gestionar semillas','Elige un tema en el menú de la guía o avanza paso a paso. Verás cómo registrar un artículo con el ejemplo de la acelga. La guía no guarda datos.'],
+    ['#sb .kpis .kpi:nth-child(2)','Bestand und Warnungen','Hier siehst du, was knapp ist oder in den nächsten 90 Tagen abläuft. Tippe nach der Tour auf eine Warnung, um den Artikel zu prüfen.',
+     'Stock y alertas','Aquí ves qué artículos tienen pocas existencias o vencen en los próximos 90 días. Después de la guía, toca una alerta para revisar el artículo.'],
+    ['#sq','Suchen und filtern','Suche nach Nummer, Gemüse, Sorte oder Marke. Kombiniere die Suche mit den Filtern darunter. Wische seitlich, um alle Filter zu sehen.',
+     'Buscar y filtrar','Busca por código, hortaliza, variedad o marca. Combina la búsqueda con los filtros de abajo. Desliza hacia los lados para verlos todos.'],
+    ['#fab','Neuer Artikel','Das + öffnet im Bestand einen neuen Artikel. Halte die Packung bereit. Für das Speichern brauchst du mindestens Gemüse und Artikelnummer.',
+     'Nuevo artículo','En Stock, el botón + abre un artículo nuevo. Ten a mano el envase. Para guardar necesitas al menos la hortaliza y el código.']
+  ]);
+  topic('Beispiel · Artikel','Ejemplo · Artículo',seedExample,[
+    ['#sf_crop','Gemüse','Wähle die Kultur, hier Mangold. Fehlt sie in der Liste, wähle „Andere …“ und gib den Namen in das zusätzliche Feld ein.',
+     'Hortaliza','Elige el cultivo, aquí acelga. Si no aparece en la lista, elige «Otro …» y escribe el nombre en el campo que se abre.'],
+    ['#sf_code','Artikelnummer','Die Gemüseauswahl schlägt einen freien Code vor. Du kannst ihn überschreiben. Die Nummer verbindet den Artikel mit Bewegungen und Aussaaten. Verwende für getrennte Chargen eigene Codes.',
+     'Código','Al elegir la hortaliza se propone un código libre. Puedes cambiarlo. El código vincula el artículo con movimientos y siembras. Usa códigos distintos para lotes que quieras controlar por separado.'],
+    ['#sf_var','Sorte','Übernimm den Sortennamen von der Packung, hier „Bright Lights“. So kannst du mehrere Mangoldsorten in der Suche unterscheiden.',
+     'Variedad','Copia el nombre de la variedad del envase, aquí «Bright Lights». Así podrás distinguir varias variedades de acelga al buscar.'],
+    ['#sf_type','Genetik','Wähle „Samenfest“ oder „Hybrid“ nach der Packungsangabe. F1 steht für Hybrid. Fehlt die Angabe, lasse den Strich stehen.',
+     'Tipo de semilla','Elige «Polinización abierta» o «Híbrida» según el envase. F1 indica un híbrido. Si no lo sabes, deja el guion.'],
+    ['#sf_brand','Marke','Trage die Marke auf dem Tütchen ein. Bereits verwendete Marken kannst du darunter antippen. Die einheitliche Schreibweise hilft beim Filtern.',
+     'Marca','Escribe la marca del sobre. Puedes tocar una marca ya utilizada debajo del campo. Usar siempre el mismo nombre facilita el filtrado.']
+  ]);
+  topic('Beispiel · Mengen','Ejemplo · Cantidades',seedExample,[
+    ['#sf_pres','Verpackungseinheit','Beschreibe den Inhalt einer Packung, etwa „Tütchen mit 500 Samen“. Das ist ein Hinweis. Die App rechnet Tütchen und Samen nicht automatisch um.',
+     'Presentación','Describe el contenido de un envase, por ejemplo «Sobre de 500 semillas». Es un dato informativo. La aplicación no convierte sobres en semillas automáticamente.'],
+    ['#sf_unit','Einheit','Wähle Samen, g, kg, Tütchen oder Stück. In dieser Einheit führst du Bestand, Verbrauch und Preis. Wer einzelne Samen zählt, wählt „Samen“. Ein späterer Wechsel rechnet alte Mengen nicht um.',
+     'Unidad','Elige semillas, g, kg, sobres o unidades. Usa esa unidad para el stock, el consumo y el precio. Si cuentas semillas sueltas, elige «semillas». Cambiar la unidad después no convierte cantidades anteriores.'],
+    ['#sf_init','Anfangsbestand','Zwei volle Tütchen mit je 500 Samen ergeben 1.000 Samen. Trage 1000 ein. Buche diese Menge kein zweites Mal als Eingang. Spätere Einkäufe kommen unter „Bewegungen“ dazu.',
+     'Stock inicial','Dos sobres completos de 500 semillas suman 1.000 semillas. Escribe 1000. No registres además una entrada por esa cantidad. Añade las compras posteriores en «Movimientos».'],
+    ['#sf_min','Mindestbestand','Bei 200 oder weniger Samen erscheint hier eine Warnung. Bleibt das Feld leer oder steht es auf 0, gilt die Grenze von 20 % der Summe aus Anfangsbestand und Zugängen.',
+     'Stock mínimo','En el ejemplo recibirás una alerta cuando queden 200 semillas o menos. Si dejas el campo vacío o en 0, el límite es el 20 % de la suma del stock inicial y las entradas.']
+  ]);
+  topic('Beispiel · Einkauf','Ejemplo · Compra',seedExample,[
+    ['#sf_bought','Kaufdatum','Übernimm das Datum vom Beleg. Es dient auch als Startdatum für die Jahresauswahl beim Ablaufdatum. Das Datum allein erhöht den Bestand nicht.',
+     'Fecha de compra','Copia la fecha del comprobante. Sirve también de base para los botones de años del vencimiento. La fecha por sí sola no aumenta el stock.'],
+    ['#sf_expiry','Ablaufdatum','Trage das Datum von der Packung ein. Die Tasten +1, +2 und +3 rechnen ab Kaufdatum, ohne Kaufdatum ab heute. Prüfe das Ergebnis mit der Packung.',
+     'Vencimiento','Introduce la fecha del envase. Los botones +1, +2 y +3 suman años a la fecha de compra o, si falta, a la fecha de hoy. Comprueba el resultado con el envase.'],
+    ['#sf_germ','Keimfähigkeit','Bei 90 % auf der Packung trägst du 90 ein. Das ist ein Richtwert. Die tatsächliche Zahl nutzbarer Jungpflanzen gibst du später beim Auspflanzen an.',
+     'Germinación','Si el envase indica un 90 %, escribe 90. Es una referencia. Al trasplantar indicarás la cantidad real de plántulas utilizables.'],
+    ['#sf_price','Preis pro Einheit','Kostet ein Tütchen mit 500 Samen 5,00, kostet ein Samen 0,01. Bei Einheit „Samen“ trägst du 0,01 ein. Die App multipliziert den Preis mit dem verfügbaren Bestand.',
+     'Precio por unidad','Si un sobre de 500 semillas cuesta 5,00, cada semilla cuesta 0,01. Con la unidad «semillas» introduce 0,01. La aplicación multiplica el precio por el stock disponible.'],
+    ['#sf_note','Bemerkungen','Hier ist Platz für die Chargennummer, den Lagerort oder Hinweise zur Packung. Auch diese Notizen kannst du später über die Artikelsuche finden.',
+     'Observaciones','Anota el lote, el lugar de almacenamiento o detalles del envase. El buscador de artículos también encuentra estas notas.'],
+    ['[data-a=ssave]','Artikel speichern','Prüfe Code, Einheit und Startmenge. Nach der Tour öffnest du mit + deinen eigenen Artikel und tippst auf „Speichern“. Dieses Beispiel wird verworfen.',
+     'Guardar el artículo','Revisa el código, la unidad y la cantidad inicial. Después de la guía abre tu propio artículo con + y toca «Guardar». Este ejemplo se descarta.']
+  ]);
+  if(seedsAll().length)topic('Artikeldetails','Ficha del artículo',()=>{
+    if(tSheet()&&sheet.querySelector('.sstock'))return;
+    const first=seedsAll()[0];
+    if(first)sOpen(first.id);
+  },[
+    ['.sheet .sstock','Bestand verstehen','Tippe nach der Tour auf einen Artikel im Bestand. Hier siehst du die Anfangsmenge plus Zugänge und abzüglich aller Abgänge. Im Verlauf stehen die einzelnen Buchungen und Aussaaten.',
+     'Entender el stock','Después de la guía toca un artículo en Stock. Verás la cantidad inicial más las entradas menos todas las salidas. El historial muestra los movimientos y las siembras.'],
+    ['.sheet .sact','Direkt buchen','Mit diesen Tasten öffnest du eine Bewegung oder eine Aussaat für den angezeigten Artikel. Der Artikel ist dann schon ausgewählt.',
+     'Registro rápido','Estos botones abren un movimiento o una siembra para el artículo de la ficha. El artículo ya estará seleccionado.'],
+    ['[data-a=sedit]','Bearbeiten und löschen','Beim Ändern des Codes bleiben Bewegungen und Aussaaten verknüpft. Beim Löschen des Artikels bleiben die Einträge erhalten, verlieren aber die Zuordnung.',
+     'Editar y borrar','Si cambias el código, los movimientos y las siembras siguen vinculados. Si borras el artículo, los registros se conservan pero pierden el vínculo.']
+  ]);
+  topic('Bewegungen','Movimientos',moves,[
+    ['.seg [data-k=moves]','Bewegungen buchen','Lege zuerst einen Artikel an. Hier öffnet + eine Buchung. Tippe später auf eine vorhandene Bewegung, um sie zu bearbeiten oder zu löschen. Beides verändert den berechneten Bestand.',
+     'Registrar movimientos','Primero crea un artículo. Aquí + abre un movimiento. Toca un movimiento existente para editarlo o borrarlo. Ambas acciones cambian el stock calculado.'],
+    ['#sb .bchips','Eingang oder Ausgang','Ein Einkauf erhöht den Bestand als Eingang. Verschenkst du Saatgut, buche einen Ausgang. Eine in der Anzucht erfasste Aussaat wird automatisch abgezogen.',
+     'Entrada o salida','Una compra aumenta el stock como entrada. Si regalas semillas, registra una salida. Una siembra registrada en el semillero se descuenta automáticamente.'],
+    ['#sb .bchips','Inventur korrigieren','Die App zeigt 100, du zählst 95. Wähle Korrektur (−) und gib 5 ein. Zählst du 105, wähle Korrektur (+) und ebenfalls 5. Buche nur die Differenz.',
+     'Ajustar el inventario','La aplicación indica 100 y cuentas 95. Elige «Ajuste negativo» e introduce 5. Si cuentas 105, elige «Ajuste positivo» e introduce 5. Registra solo la diferencia.']
+  ]);
+  if(seedsAll().length)topic('Buchungsformular','Formulario de movimiento',seedMovement,[
+    ['#mf_code','Artikel wählen','Prüfe Code und Sorte. Unter der Auswahl steht der aktuelle Bestand mit Einheit. Über die Detailansicht eines Artikels kannst du ihn direkt vorauswählen.',
+     'Elegir artículo','Comprueba el código y la variedad. Debajo aparece el stock actual con su unidad. Si abres un movimiento desde la ficha del artículo, ya estará seleccionado.'],
+    ['#mf_type','Art der Bewegung','Wähle Eingang, Ausgang oder die passende Korrektur. Die Auswahl bestimmt, ob die Menge addiert oder abgezogen wird.',
+     'Tipo de movimiento','Elige entrada, salida o el ajuste correspondiente. El tipo determina si la cantidad se suma o se resta.'],
+    ['#mf_qty','Menge','Gib immer einen Wert größer als 0 in der angezeigten Einheit ein. Bei einem Ausgang übernimmt die App das Minuszeichen. Prüfe Warnungen vor einem negativen Bestand.',
+     'Cantidad','Introduce un valor mayor que 0 en la unidad indicada. En una salida la aplicación aplica el signo negativo. Revisa cualquier aviso de stock negativo.'],
+    ['#mf_date','Datum','Wähle den Tag der tatsächlichen Bewegung. „Heute“ und „Gestern“ füllen das Datum direkt aus.',
+     'Fecha','Elige el día en que se produjo el movimiento. «Hoy» y «Ayer» rellenan la fecha directamente.'],
+    ['#mf_reason','Grund oder Beleg','Notiere etwa die Rechnungsnummer beim Einkauf oder „Inventur“ bei einer Korrektur. So findest du die Buchung in der Suche wieder.',
+     'Motivo o documento','Anota el número de factura de la compra o «Inventario» para un ajuste. Así podrás encontrar el movimiento en el buscador.'],
+    ['#mf_party','Lieferant oder Ziel','Bei einem Eingang kannst du den Lieferanten eintragen. Bei einem Ausgang gibst du an, wer das Saatgut erhalten hat.',
+     'Proveedor o destino','En una entrada puedes indicar el proveedor. En una salida escribe quién recibió las semillas.'],
+    ['#mf_note','Notizen zur Bewegung','Ergänze Details zu dieser einzelnen Buchung. Prüfe vor dem Speichern noch einmal die Bewegungsart und die Menge.',
+     'Observaciones del movimiento','Añade detalles de este movimiento. Antes de guardar revisa el tipo de movimiento y la cantidad.']
+  ]);
+  else topic('Buchungsformular','Formulario de movimiento',moves,[
+    ['.seg [data-k=moves]','Vor der ersten Buchung','Sobald ein Artikel vorhanden ist, zeigt dir die Tour das Formular. Dort wählst du Artikel und Bewegungsart, gibst eine positive Menge und das Datum ein und kannst Beleg, Lieferant oder Ziel und Notizen ergänzen.',
+     'Antes del primer movimiento','Cuando tengas un artículo, la guía mostrará el formulario. Elige el artículo y el tipo, introduce una cantidad positiva y la fecha. Puedes añadir un documento, proveedor o destino y notas.']
+  ]);
+  topic('Aussaat','Siembras',sow,[
+    ['.seg [data-k=sow]','Aussaat zuordnen','Hier öffnet + eine neue Anzucht. Wähle den Artikel. Bei „Samen“ zählt die Anzahl, bei anderen Einheiten trägst du zusätzlich die verbrauchte Menge ein, etwa 2 g.',
+     'Vincular una siembra','Aquí + abre una nueva siembra. Selecciona el artículo. Con «semillas» se usa el número de semillas. Con otras unidades indica además la cantidad utilizada, por ejemplo 2 g.'],
+    ['#sb .hint','Abbuchung prüfen','Unter „Verbucht“ erscheinen zugeordnete Aussaaten. Ohne Zuordnung bleibt der Bestand gleich. Von 1.000 Samen bleiben nach 50 ausgesäten Samen 950, auch wenn du später 45 Jungpflanzen auspflanzt.',
+     'Comprobar el consumo','Las siembras vinculadas aparecen como registradas. Sin vínculo no cambia el stock. Si siembras 50 de 1.000 semillas, quedan 950 aunque después trasplantes 45 plántulas.']
+  ]);
+  topic('Datenaustausch','Intercambio de datos',stock,[
+    ['#bMenu','Excel und Sicherung','Im Menü kannst du Artikel, Bewegungen und Aussaaten als Excel-Datei exportieren. Sichere vor einem Import deine Daten. Vorhandene Artikelnummern werden beim Import übersprungen.',
+     'Excel y copia de seguridad','En el menú puedes exportar artículos, movimientos y siembras a Excel. Haz una copia de seguridad antes de importar. Se omiten los códigos de artículos que ya existen.']
+  ]);
+  return steps;
+}
+TOURS.seeds=seedTour;
 addEventListener('error',()=>toast(t('Unerwarteter Fehler – bitte Seite neu laden')));
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTimeout(()=>localBackup(),3000);
