@@ -423,6 +423,11 @@ label,.nfm label{font-size:13px;font-weight:600}
  #nav svg{width:18px;height:18px}
  #login #lform{padding-block:12px;gap:6px}
 }
+#resetPanel,#past{display:grid;gap:14px;overflow-wrap:anywhere}
+#resetPanel .agree{display:flex;align-items:center;gap:12px}
+#resetPanel .agree input{width:24px;height:24px;min-height:0;flex:none}
+#resetPanel .dng{background:#922d29;color:white}
+#teamLive,#teamLive b{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -449,7 +454,7 @@ label,.nfm label{font-size:13px;font-weight:600}
     <button class="ib" id="bTour" aria-label="Tutorial starten"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.85 2.85 0 1 1 4.47 2.36Q12 12.5 12 13.5M12 17h.01"/></svg></button>
     <button class="ib" id="bMenu" aria-label="Menü">⋯</button>
   </div>
-  <div id="archbar" hidden></div>
+  <div id="syncWarning" role="alert" class="warn" hidden></div><div id="archbar" hidden></div>
  </div>
  <div class="field-tools">
   <div class="search"><input id="q" type="search" placeholder="Zone 1B, L5, Tomate, Notiz …" autocomplete="off"></div>
@@ -485,7 +490,9 @@ const colorOf=c=>{let h=0;for(const ch of c||'')h=(h*31+ch.charCodeAt(0))%360;re
 
 /* ---------- Betriebsstruktur (laut Pflanzplan) ---------- */
 const ZONES=[{id:'1',n:17,len:8},{id:'1B',n:5,len:3},{id:'2',n:8,len:8.6},{id:'3',n:12,len:26},{id:'4',n:16,len:13.3},{id:'5',n:12,len:27},{id:'6',n:17,len:40},{id:'7',n:17,len:40}];
-const BEDW=0.3,VER=2,SK='bv2_data',APP_V='3.2';
+const BEDW=0.3,VER=2,APP_V='3.3';
+const generation=localStorage.bv_generation||'legacy';
+const SK=generation==='legacy'?'bv2_data':'bv2_data_'+generation;
 const zrank=z=>{const i=ZONES.findIndex(x=>x.id==z);return i<0?99:i};
 const lenOf=z=>(ZONES.find(x=>x.id==z)||{len:0}).len;
 const fm1=n=>n.toFixed(1).replace('.',','),fm2=n=>n.toFixed(2).replace('.',',');
@@ -571,12 +578,12 @@ const setSync=m=>{const e=$('#sync');e.textContent={local:'Lokal',cloud:'Cloud �
 const loadScript=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)});
 const hasData=l=>l.plantings.length||l.history.length||l.treatments.length||l.note||l.audit?.length;
 function push(k){if(RO||!db||!window.__user||!S.lines[k])return;const l=S.lines[k];
-  db.collection('lines').doc(k).set({json:JSON.stringify(l),u:l.u||0,by:who()}).catch(()=>setSync('offline'))}
+  operating('lines').doc(k).set({json:JSON.stringify(l),u:l.u||0,by:who()}).catch(()=>setSync('offline'))}
 function refreshUI(){
   if(cur&&sheet.classList.contains('on')&&$('#fc')?.value)return;
   const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!a.closest('#login'))return;render();if(cur&&sheet.classList.contains('on'))sheetRender()}
 function listen(){if(unsub)unsub();let first=1;setSync('busy');
-  unsub=db.collection('lines').onSnapshot({includeMetadataChanges:true},snap=>{
+  unsub=operating('lines').onSnapshot({includeMetadataChanges:true},snap=>{
     const remote={};
     snap.docs.forEach(d=>{const x=d.data(),loc=S.lines[d.id];remote[d.id]=x.u||0;if(!loc)return;let r;try{r=JSON.parse(x.json)}catch(e){return}
       if((r.u||0)>(loc.u||0)&&Array.isArray(r.plantings)&&Array.isArray(r.treatments)&&Array.isArray(r.history))S.lines[d.id]=r});
@@ -590,7 +597,7 @@ async function fbInit(){
     await loadScript(FB+'firebase-app-compat.js');await loadScript(FB+'firebase-auth-compat.js');await loadScript(FB+'firebase-firestore-compat.js');
     if(!firebase.apps.length)firebase.initializeApp(c);
     db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
-    firebase.auth().onAuthStateChanged(u=>{window.__user=u;if(u){localStorage.bv_authed=1;$('#login').hidden=true;listen();listenN();listenAux();startGen()}else{stopGen();if(unsub)unsub();if(unsubN)unsubN();if(unsubA)unsubA();$('#login').hidden=false;setSync('local')}});
+    firebase.auth().onAuthStateChanged(watchSession);
   }catch(e){setSync('offline');if(localStorage.bv_authed)$('#login').hidden=true}
 }
 $('#lform').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('#lerr').textContent='';
@@ -638,8 +645,8 @@ $('#q').addEventListener('input',e=>{Q=e.target.value.trim().toLowerCase();rende
 
 /* ---------- Sheet ---------- */
 const sheet=$('#sheet'),scrim=$('#scrim');
-function openSheet(html){sheet.innerHTML='<div class="grab"></div>'+html;sheet.scrollTop=0;sheet.classList.add('on');scrim.classList.add('on')}
-function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');cur=null;render()}
+function openSheet(html){stopLive();sheet.innerHTML='<div class="grab"></div>'+html;sheet.scrollTop=0;sheet.classList.add('on');scrim.classList.add('on')}
+function closeSheet(){stopLive();if($('#resetPanel'))sheet.replaceChildren();sheet.classList.remove('on');scrim.classList.remove('on');cur=null;render()}
 scrim.onclick=closeSheet;
 const L=()=>DS().lines[cur];
 // Aufnahme aus der Anzucht und manuelle Feldbelegung teilen sich das Feldformular.
@@ -762,6 +769,9 @@ const ask=(title,ph,val='')=>askForm(title,`<input name="v" placeholder="${esc(p
 async function onAct(el){
   const a=el.dataset.a,l=cur&&L();
   if(cur&&WR.has(a)&&lineChanged(l))return;
+  if((a==='imp'||a==='bkrest')&&!admin)return;
+  if(a==='teamLive')return teamView();
+  if(a==='resetPanel')return resetPanel();
   if(a==='activity')return activitySheet();
   if(RO&&WR.has(a))return toast(t('Archiv ist schreibgeschützt'));if(A3.has(a))return onAct3(el,a);if(NEWACT.has(a))return onAct2(el,a);
   if(a=='f'){F=el.dataset.k;render();window.scrollTo(0,0)}
@@ -812,7 +822,9 @@ async function onAct(el){
   else if(a=='menu')menu();else if(a=='legend')legend();else if(a=='view'){tourEnd();V=el.dataset.k;render();window.scrollTo(0,0)}else if(a=='tobook'){const z=l.zone;closeSheet();V='book';BZ=z;render()}else if(a=='flip')flip(+el.dataset.k);else if(a=='bset'){const f=el.dataset.f,k=el.dataset.k;B[f]=(f=='year'&&B.year==k)?'':k;renderBook()}else if(a=='sy'){SY=SY==el.dataset.k?'':el.dataset.k;renderStats()}else if(a=='bmode'){B.mode=el.dataset.k;renderBook()}else if(a=='breset'){B={...B,q:'',st:'',year:'',zone:'',crop:'',code:'',from:'',to:''};renderBook()}else if(a=='tobooksearch'){B={...B,q:Q,st:'',year:'',zone:'',crop:'',code:'',from:'',to:'',mode:'list'};V='book';render()}
   else if(a=='exp'){deviceEvent('Download','JSON');const b=new Blob([JSON.stringify(DS(),null,1)],{type:'application/json'});const u=document.createElement('a');u.href=URL.createObjectURL(b);u.download='bioverde-sicherung-'+today()+'.json';u.click()}
   else if(a=='imp')$('#file').click();
-  else if(a=='logout'){if(!confirm(t('Abmelden? Die Daten bleiben in der Cloud, werden aber von diesem Gerät entfernt.')))return;deviceEvent('Abgemeldet');localStorage.removeItem('bv_authed');S=fresh();persist();await firebase.auth().signOut();closeSheet()}
+  else if(a=='logout'){if(!confirm(t('Abmelden? Die Daten bleiben in der Cloud, werden aber von diesem Gerät entfernt.')))return;deviceEvent('Abgemeldet');clearInterval(heartbeat);
+    if(db&&account())db.doc('presence/'+account()).delete().catch(()=>{});
+    localStorage.removeItem('bv_authed');S=fresh();persist();await firebase.auth().signOut();closeSheet()}
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&el.tagName!='SELECT')onAct(el)});
 document.addEventListener('change',e=>{if(e.target.dataset.a=='pst'){if(RO||lineChanged(L()))return;const p=L().plantings.find(x=>x.id==e.target.dataset.id);if(!p)return;p.status=e.target.value;if(p.status=='Wächst'&&p.harvest&&p.harvest<=today())p.harvest='';save('Status geändert',p.crop+' · '+p.id+' · '+p.status);sheetRender()}});
@@ -820,7 +832,7 @@ $('#bMenu').dataset.a='menu';$('#bTour').dataset.a='tour';
 let tx=0,ty=0;
 document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{const c=e.target.closest('.card');if(!c)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(dx<-70&&Math.abs(dy)<30){c.style.transform='translateX(-12px)';setTimeout(()=>onAct(c),120)}});
-$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(RO)return toast(t('Archiv ist schreibgeschützt'));if(!confirm(t('Alle aktuellen Daten durch die Sicherung ersetzen?')))return;const r=new FileReader();
+$('#file').onchange=e=>{if(!admin)return;const f=e.target.files[0];e.target.value='';if(!f)return;if(RO)return toast(t('Archiv ist schreibgeschützt'));if(!confirm(t('Alle aktuellen Daten durch die Sicherung ersetzen?')))return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(d.v!==VER||!d.lines)throw 0;const n=applyData(d);render();closeSheet();toast(n+' '+t('Linien importiert'))}catch(x){toast(t('Keine gültige BioVerde-Sicherung'))}};r.readAsText(f)};
 
 function legend(){const row=(g,o)=>Object.entries(o).map(([k,v])=>`<span class="tag ${g}" style="text-align:center">${k}</span><span>${v}</span>`).join('');
@@ -1651,7 +1663,7 @@ async function saveTransplant(source,usable,plant,targets){
   const previous=changes.map(([col,k])=>S[col][k]);
   const cloud=db&&window.__user;
   if(cloud){
-    const docs=changes.map(([col,k,data])=>({ref:db.collection(col).doc(k),prev:S[col][k].u||0,
+    const docs=changes.map(([col,k,data])=>({ref:operating(col).doc(k),prev:S[col][k].u||0,
       value:{json:JSON.stringify(data),u:data.u,by:who()}}));
     // Eine Transaktion verhindert konkurrierende Buchungen derselben Anzucht oder Linie.
     try{
@@ -1763,17 +1775,17 @@ function nSave(more){
   let warn='';if(s){const c2=sCalc(s),lv=sLevel(s,c2);if(lv=='empty')warn=' · ⚠ '+s.code+': '+t('Bestand aufgebraucht');else if(lv=='low')warn=' · ⚠ '+s.code+': '+t('nur noch')+' '+fmt(c2.cur)+' '+eL(s.unit)}
   if(more){const nf=freeTrays()[0];nForm(null,{crop,variety,tray:nf===undefined?'':nf,seeds,sown,out:'',note:'',seedCode:s?code:'',used:'',system:$('#nf_sys').value,germ:''});nHeadR();nListR();toast(t('Gespeichert')+' ✓'+warn)}
   else{closeSheet();toast(o?t('Gespeichert')+' · '+t('Info: Plastik')+' '+tray+' '+t('ist auch belegt mit')+' '+cropDisp(o.crop||'?')+warn:t('Gespeichert')+' ✓'+warn)}}
-function pushN(id){if(RO||!db||!window.__user||!S.nursery[id])return;const r=S.nursery[id];db.collection('nursery').doc(id).set({json:JSON.stringify(r),u:r.u||0,by:who()}).catch(()=>setSync('offline'))}
+function pushN(id){if(RO||!db||!window.__user||!S.nursery[id])return;const r=S.nursery[id];operating('nursery').doc(id).set({json:JSON.stringify(r),u:r.u||0,by:who()}).catch(()=>setSync('offline'))}
 let unsubN=null,unsubA=null;
 function listenN(){if(unsubN)unsubN();let first=1;
-  unsubN=db.collection('nursery').onSnapshot({includeMetadataChanges:true},snap=>{const remote={};
+  unsubN=operating('nursery').onSnapshot({includeMetadataChanges:true},snap=>{const remote={};
     snap.docs.forEach(d=>{const x=d.data();remote[d.id]=x.u||0;let r;try{r=JSON.parse(x.json)}catch(e){return}const loc=S.nursery[d.id];if(!loc||(r.u||0)>(loc.u||0))S.nursery[d.id]=r});
     if(first&&!snap.metadata.fromCache){first=0;Object.entries(S.nursery).forEach(([k,r])=>{if((r.u||0)>(remote[k]===undefined?-1:remote[k]))pushN(k)})}
     persist();if(['nursery','fields','book','seeds'].includes(V)&&!RO)refreshUI()},()=>{})}
 function listenAux(){if(unsubA)unsubA();unsubA=db.collection('archives').onSnapshot(snap=>{snap.docs.forEach(d=>{AR[d.id]=d.data()});persistAr()},()=>{})}
 
 /* ---------- Daten übernehmen (Import / Wiederherstellen) ---------- */
-function applyData(d){const now=Date.now();let n=0;
+function applyData(d){if(db&&!admin)throw Error('admin');const now=Date.now();let n=0;
   Object.keys(S.lines).forEach(k=>{const o=S.lines[k],x=d.lines&&d.lines[k];S.lines[k]=x?{...mk(o.zone,o.line),...x,u:now}:{...mk(o.zone,o.line),u:now};if(x)n++});
   const old=S.nursery||{};S.nursery={};Object.entries(d.nursery||{}).forEach(([id,r])=>{S.nursery[id]={...r,u:now}});
   Object.keys(old).forEach(id=>{if(!S.nursery[id])S.nursery[id]={...old[id],del:true,u:now}});
@@ -1902,20 +1914,207 @@ async function cloudBackup(force){if(RO||!db||!window.__user||!navigator.onLine)
   const s=await snapshot();if(s.z.d.length>900000)return false;
   const id=isoOf(Date.now())+(force?'-'+hhmm(Date.now()).replace(':',''):'');
   await db.collection('backups').doc(id).set({t:Date.now(),by:who(),uid:account(),hash:s.hash,z:s.z.z,d:s.z.d,n:{lines:Object.values(S.lines).filter(hasData).length,nursery:nrows().length}});
-  const ids=[id,...(m.ids||[]).filter(x=>x!==id)],drop=ids.splice(12);await mref.set({t:Date.now(),ids});
-  for(const x of drop)await db.collection('backups').doc(x).delete().catch(()=>{});return true}
+  const ids=[id,...(m.ids||[]).filter(x=>x!==id)],drop=admin?ids.splice(12):[];await mref.set({t:Date.now(),ids});
+  if(admin)for(const x of drop)await db.collection('backups').doc(x).delete().catch(()=>{});return true}
 async function bkSheet(){
   const loc=JSON.parse(localStorage.bv2_bk||'[]');let cl=[];
   if(db&&window.__user){try{cl=((await db.collection('meta').doc('backup').get()).data()||{}).ids||[]}catch(e){}}
   openSheet(`<div class="sh"><h2>Automatische Sicherungen</h2><button class="ib" data-a="close">✕</button></div>
   <p style="font-size:14px;color:var(--mut);margin:0 0 12px">Lokal täglich (letzte 3) und in der Cloud wöchentlich (letzte 12) – automatisch beim Öffnen der App.</p>
   <button class="btn w" style="width:100%" data-a="bknow">Jetzt Sicherung erstellen</button>
-  <h3>Cloud</h3>${cl.map(id=>`<div class="pl"><div class="r"><b>☁️ ${esc(id)}</b></div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="bkrest" data-src="c" data-k="${esc(id)}">Wiederherstellen</button><button class="btn s sm" data-a="bkdl" data-src="c" data-k="${esc(id)}">Herunterladen</button></div></div>`).join('')||'<div class="hint" style="text-align:left">Keine Cloud-Sicherungen.</div>'}
-  <h3>Dieses Gerät</h3>${loc.map((b,i)=>`<div class="pl"><div class="r"><b>💾 ${fdy(isoOf(b.t))} ${hhmm(b.t)}</b></div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="bkrest" data-src="l" data-k="${i}">Wiederherstellen</button><button class="btn s sm" data-a="bkdl" data-src="l" data-k="${i}">Herunterladen</button></div></div>`).join('')||'<div class="hint" style="text-align:left">Noch keine lokale Sicherung.</div>'}`)}
+  <h3>Cloud</h3>${cl.map(id=>`<div class="pl"><div class="r"><b>☁️ ${esc(id)}</b></div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="bkrest" ${admin?'':'hidden'} data-src="c" data-k="${esc(id)}">Wiederherstellen</button><button class="btn s sm" data-a="bkdl" data-src="c" data-k="${esc(id)}">Herunterladen</button></div></div>`).join('')||'<div class="hint" style="text-align:left">Keine Cloud-Sicherungen.</div>'}
+  <h3>Dieses Gerät</h3>${loc.map((b,i)=>`<div class="pl"><div class="r"><b>💾 ${fdy(isoOf(b.t))} ${hhmm(b.t)}</b></div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="bkrest" ${admin?'':'hidden'} data-src="l" data-k="${i}">Wiederherstellen</button><button class="btn s sm" data-a="bkdl" data-src="l" data-k="${i}">Herunterladen</button></div></div>`).join('')||'<div class="hint" style="text-align:left">Noch keine lokale Sicherung.</div>'}`)}
 async function bkText(src,k){let o;if(src=='l')o=JSON.parse(localStorage.bv2_bk||'[]')[+k];else o=(await db.collection('backups').doc(k).get()).data();if(!o)throw new Error('none');return await ungz(o)}
 
 /* ---------- Menü ---------- */
+// Der Pfad wird für die gesamte Lebensdauer des Tabs festgelegt.
+// Ein alter Tab darf seine Daten niemals in die neue Generation schreiben.
+const operating=col=>db.collection(generation==='legacy'?col:'datasets/'+generation+'/'+col);
+const lang33=(de,es)=>LANG==='es'?es:de;
+let admin=false,resetEnabled=false,stopState,stopRole,stopTeam,heartbeat,teamTimer;
+function changeGeneration(next){
+  if(next===generation)return;
+  if(!/^[a-f0-9]{32}$/.test(next))return setSync('offline');
+  localStorage.bv_generation=next;
+  localStorage.removeItem(SK);
+  location.reload();
+}
+addEventListener('storage',e=>{
+  if(e.key==='bv_generation'&&e.newValue)changeGeneration(e.newValue);
+});
+function stopLive(){
+  stopTeam?.();clearInterval(teamTimer);stopTeam=null;
+}
+function stopSession(){
+  stopState?.();stopRole?.();stopLive();clearInterval(heartbeat);
+  stopGen();unsub?.();unsubN?.();unsubA?.();
+  admin=resetEnabled=false;
+}
+function watchSession(user){
+  stopSession();
+  window.__user=user;
+  if(!user){$('#login').hidden=false;setSync('local');return}
+  localStorage.bv_authed=1;
+  $('#login').hidden=true;
+  let started=false;
+  const failed=()=>{
+    setSync('offline');
+    const bar=$('#syncWarning');
+    bar.textContent=lang33('Keine Synchronisierung. Firebase-Regeln und Zugriff prüfen.',
+      'Sin sincronización. Revisa las reglas y el acceso de Firebase.');
+    bar.hidden=false;
+  };
+  $('#syncWarning').hidden=true;
+  stopRole=db.doc('members/'+user.uid).onSnapshot(doc=>{
+    admin=doc.data()?.role==='admin';
+    resetEnabled=admin&&doc.data()?.resetEnabled===true;
+    if((!admin&&$('#teamLive'))||(!resetEnabled&&$('#resetPanel')))closeSheet();
+  },()=>{admin=resetEnabled=false});
+  stopState=db.doc('meta/reset').onSnapshot({includeMetadataChanges:true},doc=>{
+    if(doc.metadata.fromCache||user!==window.__user)return;
+    const next=doc.exists?doc.data().generation:'legacy';
+    if(!next||next==='legacy'&&generation!=='legacy')return failed();
+    if(next!==generation)return changeGeneration(next);
+    if(started)return;
+    started=true;
+    listen();listenN();listenAux();startGen();
+    startPresence(user);
+  },failed);
+}
+function startPresence(user){
+  let last='',at=0;
+  const ref=db.doc('presence/'+user.uid);
+  function tick(){
+    if(document.hidden||!navigator.onLine||user!==window.__user)return;
+    const area=RO?'archive':V,line=cur&&sheet.classList.contains('on')?cur:'';
+    if(last===area+line&&Date.now()-at<75000)return;
+    if(Date.now()-at<2000)return;
+    at=Date.now();last=area+line;
+    ref.set({user:user.email,area,line,at:firebase.firestore.FieldValue.serverTimestamp()})
+      .catch(()=>{last='';at=Date.now()+58000});
+  }
+  tick();heartbeat=setInterval(tick,1000);
+}
+function teamView(){
+  if(!admin)return;
+  const labels={fields:'Felder',nursery:'Anzucht',seeds:'Samen',book:'Heft',stats:'Statistik',archive:'Archiv'};
+  openSheet('<div id="teamLive" data-nt></div>');
+  const root=$('#teamLive');
+  let rows=null,offline=false;
+  function paint(){
+    if(!root.isConnected||!sheet.classList.contains('on'))return stopLive();
+    const visible=(rows||[]).filter(x=>x.at&&Date.now()-x.at.toMillis()<120000);
+    root.innerHTML=adminTitle(lang33('Team live','Equipo en vivo'))+
+      '<p>'+lang33('Geöffneter Bereich in den letzten 2 Minuten. Eine offene Linie bedeutet keine Bearbeitung.',
+        'Sección abierta en los últimos 2 minutos. Una línea abierta no implica edición.')+'</p>'+
+      (offline?'Offline':!rows?'…':visible.map(x=>'<div class="hist"><b>'+esc(x.user)+'</b><span>'+
+        esc(t(labels[x.area]))+(x.line?' · '+t('Linie')+' '+esc(x.line):'')+' · '+
+        new Date(x.at.toMillis()).toLocaleTimeString(LANG)+'</span></div>').join('')||'–');
+  }
+  paint();
+  teamTimer=setInterval(paint,5000);
+  stopTeam=db.collection('presence').where('at','>=',new Date(Date.now()-120000))
+    .onSnapshot({includeMetadataChanges:true},snap=>{
+      offline=snap.metadata.fromCache;rows=snap.docs.map(d=>d.data());paint();
+    },()=>{offline=true;paint()});
+}
+const adminTitle=title=>'<div class="sh"><h2>'+title+'</h2><button class="ib" data-a="close">✕</button></div>';
+async function resetCall(data){
+  if(!resetEnabled||RO||!navigator.onLine)throw Error('offline');
+  if(!firebase.functions)await loadScript(FB+'firebase-functions-compat.js');
+  const call=firebase.app().functions('europe-west1').httpsCallable('managerReset');
+  return (await call(data)).data;
+}
+function resetPanel(){
+  if(!resetEnabled||RO)return;
+  const tr=lang33;
+  openSheet('<div id="resetPanel" data-nt></div>');
+  const root=$('#resetPanel');
+  const active=()=>root.isConnected&&sheet.classList.contains('on');
+  const title=adminTitle(tr('Betriebsdaten zurücksetzen','Restablecer datos'));
+  const warning=tr('Alle Linien, Behandlungen, Ernten und Anzuchten werden aus dem aktiven Bestand entfernt. Archive und Benutzer bleiben erhalten. Vorher alle Geräte synchronisieren und die Arbeit pausieren.',
+    'Se retirarán todas las líneas, tratamientos, cosechas y siembras activas. Se conservan archivos y usuarios. Sincroniza todos los dispositivos y pausa el trabajo.');
+  const keep=tr('Samenbestand und Bewegungen behalten','Conservar existencias y movimientos');
+  const all=tr('Auch Samen und Bewegungen leeren','Vaciar también semillas y movimientos');
+  const button=label=>'<button id="nextReset" class="btn dng" disabled>'+label+'</button>';
+  root.innerHTML=title+'<p>'+warning+'</p><select id="scope"><option value="keep">'+keep+'</option><option value="all">'+all+
+    '</option></select><label class="agree"><input type="checkbox">'+tr('Alle Geräte sind synchronisiert','Todos los dispositivos están sincronizados')+'</label>'+
+    button(tr('Weiter zur Identitätsprüfung','Verificar identidad'))+'<div id="past"></div>';
+  const next=$('#nextReset');
+  root.querySelector('input').onchange=e=>next.disabled=!e.target.checked;
+  function fail(err){
+    if(!active())return;
+    root.innerHTML=title+'<p>'+tr('Vorgang unterbrochen. Status und Verbindung prüfen, dann neu starten.','Proceso interrumpido. Revisa el estado y la conexión antes de volver a empezar.')+
+      '</p><p>'+esc(err.code||'')+' '+esc(['capacity','changed','reauth','wait','backup'].includes(err.message)?err.message:'')+'</p>';
+  }
+  // Sicherungen bestätigter Resets bleiben unabhängig von der normalen Rotation abrufbar.
+  const past=$('#past');
+  db.collection('resetEvents').orderBy('at','desc').limit(10).get().then(list=>{
+    for(const doc of list.docs){
+      const b=document.createElement('button');
+      b.className='btn s';b.textContent='↓ JSON · '+new Date(doc.data().at).toLocaleString(LANG)+' · '+doc.data().by;
+      b.onclick=async()=>{
+        try{
+          const saved=(await db.doc('resetBackups/'+doc.id).get()).data();
+          const json=await ungz(saved);
+          if(await sha(json)!==doc.data().backupHash)throw Error('backup');
+          DL('BioVerde-'+doc.id+'.json',new Blob([json],{type:'application/json'}));
+        }catch(e){fail(e)}
+      };
+      past.append(b);
+    }
+  }).catch(()=>{past.textContent='Offline'});
+  next.onclick=async()=>{
+    next.disabled=true;
+    const mode=$('#scope').value;
+    try{
+      await db.waitForPendingWrites();
+      const {id}=await resetCall({step:'begin',generation,mode});
+      if(!active())return;
+      root.innerHTML=title+'<p>'+(mode==='keep'?keep:all)+'</p><label>'+tr('Manager-Passwort','Contraseña del gestor')+
+        '<input id="authAgain" type="password" autocomplete="current-password"></label>'+button(tr('Bestätigen und sichern','Confirmar y crear copia'));
+      const auth=$('#nextReset'),pw=$('#authAgain');
+      setTimeout(()=>auth.disabled=false,1200);
+      auth.onclick=async()=>{
+        auth.disabled=true;
+        try{
+          const user=firebase.auth().currentUser;
+          const credential=firebase.auth.EmailAuthProvider.credential(user.email,pw.value);
+          pw.value='';
+          await user.reauthenticateWithCredential(credential);
+          await user.getIdToken(true);
+          if(!active())return;
+          const {phrase,counts}=await resetCall({step:'prepare',id});
+          if(!active())return;
+          const labels={lines:'Linien',seeds:'Samen',moves:'Bewegungen',nursery:'Anzucht'};
+          root.innerHTML=title+'<p>'+tr('Gesicherte Datensätze','Registros respaldados')+'</p>'+
+            Object.entries(counts).map(([k,v])=>'<div class="kv">'+t(labels[k])+' <b>'+Number(v)+'</b></div>').join('')+
+            '<p><strong>'+(mode==='keep'?keep:all)+'</strong></p><label>'+tr('Zur Bestätigung eintippen','Escribe para confirmar')+
+            '<b>'+esc(phrase)+'</b><input id="phrase" autocomplete="off"></label>'+button('');
+          const end=Date.now()+10000,commit=$('#nextReset'),field=$('#phrase');
+          function update(){
+            const left=Math.ceil((end-Date.now())/1000);
+            commit.textContent=tr('Jetzt zurücksetzen','Restablecer ahora')+(left>0?' · '+left+' s':'');
+            commit.disabled=left>0||field.value!==phrase;
+            if(!active()||left<=0)clearInterval(timer);
+          }
+          const timer=setInterval(update,250);field.oninput=update;update();
+          commit.onclick=async()=>{
+            if(commit.disabled||!confirm(warning+'\n'+(mode==='keep'?keep:all)))return;
+            field.disabled=commit.disabled=true;
+            try{changeGeneration((await resetCall({step:'commit',mode,id,code:field.value,confirm:true})).generation)}
+            catch(e){fail(e)}
+          };
+        }catch(e){fail(e)}
+      };
+    }catch(e){fail(e)}
+  };
+}
+
 function menu(){openSheet(`<div class="sh"><h2>Menü</h2><button class="ib" data-a="close">✕</button></div><div class="menu">
+  ${admin?'<button data-a="teamLive" data-nt>● '+lang33('Team live','Equipo en vivo')+'</button>':''}
+  ${resetEnabled&&!RO?'<button data-a="resetPanel" data-nt>'+lang33('Betriebsdaten zurücksetzen','Restablecer datos')+'</button>':''}
+  ${account()?'<p class="hint" data-nt>'+lang33('Für Admins sichtbar · E-Mail, Bereich, offene Linie und letzte Aktivität','Visible para administradores · correo, sección, línea abierta y última actividad')+'</p>':''}
   <button data-a="activity">◷ Aktivitätsprotokoll</button><button data-a="pdfopt">🖨️ Heft drucken / PDF</button><button data-a="expopt">📊 Export Excel / CSV</button>
   <button data-a="yropt">🔒 Jahresabschluss</button><button data-a="arclist">📦 Jahresarchive</button><button data-a="bkopt">💾 Automatische Sicherungen</button>
   <button data-a="sxl">🌰 Samen als Excel exportieren</button><button data-a="sim">🌰 Samen aus Excel importieren</button><button data-a="legend">🏷️ Legende</button><button data-a="exp">⬇️ Sicherung herunterladen (.json)</button><button data-a="imp">⬆️ Sicherung importieren</button>
@@ -2142,11 +2341,11 @@ function suggestCode(crop){const pre=CROP_CODE[crop]||(String(crop||'').normaliz
   const re=new RegExp('^'+pre+'-(\\d+)$'),mx=Object.values(S.seeds).filter(s=>!s.del).reduce((m,s)=>{const x=re.exec(s.code||'');return x?Math.max(m,+x[1]):m},0);return pre+'-'+String(mx+1).padStart(3,'0')}
 const brands=()=>[...new Set(seedsAll().map(s=>(s.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
 const sTitle=s=>esc(cropDisp(s.crop))+(s.variety?': '+esc(s.variety):'');
-function pushDoc(col,store,id){if(RO||!db||!window.__user||!S[store][id])return;const r=S[store][id];db.collection(col).doc(id).set({json:JSON.stringify(r),u:r.u||0,by:who()}).catch(()=>setSync('offline'))}
+function pushDoc(col,store,id){if(RO||!db||!window.__user||!S[store][id])return;const r=S[store][id];operating(col).doc(id).set({json:JSON.stringify(r),u:r.u||0,by:who()}).catch(()=>setSync('offline'))}
 const pushS=id=>pushDoc('seeds','seeds',id),pushMv=id=>pushDoc('moves','moves',id);
 let unsubG=[];
 function listenGen(col,store){let first=1;
-  unsubG.push(db.collection(col).onSnapshot({includeMetadataChanges:true},snap=>{const remote={};
+  unsubG.push(operating(col).onSnapshot({includeMetadataChanges:true},snap=>{const remote={};
     snap.docs.forEach(d=>{const x=d.data();remote[d.id]=x.u||0;let r;try{r=JSON.parse(x.json)}catch(e){return}const loc=S[store][d.id];if(!loc||(r.u||0)>(loc.u||0))S[store][d.id]=r});
     if(first&&!snap.metadata.fromCache){first=0;Object.entries(S[store]).forEach(([k,r])=>{if((r.u||0)>(remote[k]===undefined?-1:remote[k]))pushDoc(col,store,k)})}
     persist();seedBadge();if(!RO&&(V=='seeds'||V=='nursery'||(store=='seeds'&&(V=='fields'||V=='book'))))refreshUI()},()=>{}))}
