@@ -37,15 +37,66 @@ service cloud.firestore {
         && request.resource.data.line.matches('^((1|1B|2|3|4|5|6|7)-[0-9]{1,2})?$');
       allow delete: if member() && uid == request.auth.uid;
     }
-    match /meta/reset { allow get: if member(); }
+    // Spark: separate preparation, recent password sign-in and atomic cutover.
+    function resetAdmin() {
+      return admin() && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.resetEnabled == true;
+    }
+    function freshPassword(start) {
+      return request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.auth_time * 1000 > start.toMillis()
+        && request.auth.token.auth_time * 1000 <= request.time.toMillis() + 1000
+        && request.time < start + duration.value(5,'m');
+    }
+    function validStart(d) {
+      return d.keys().hasOnly(['next','previous','started'])
+        && d.started == request.time && d.previous == current()
+        && d.next.matches('^[a-f0-9]{32}$') && d.next != current()
+        && !exists(/databases/$(database)/documents/resetEvents/$(d.next));
+    }
+    function validReady(d) {
+      return d.diff(resource.data).affectedKeys().hasOnly(['ready','authTime'])
+        && !('ready' in resource.data) && d.previous == current()
+        && d.ready == request.time && d.authTime == request.auth.token.auth_time
+        && freshPassword(d.started);
+    }
+    match /resetChallenges/{uid} {
+      allow get: if resetAdmin() && uid == request.auth.uid;
+      allow create: if resetAdmin() && uid == request.auth.uid && validStart(request.resource.data);
+      allow update: if resetAdmin() && uid == request.auth.uid
+        && (validStart(request.resource.data) || validReady(request.resource.data));
+    }
+    function validatedSwitch(d) {
+      let c = get(/databases/$(database)/documents/resetChallenges/$(request.auth.uid)).data;
+      return d.keys().hasOnly(['generation','at']) && d.at == request.time
+        && c.previous == current() && d.generation == c.next && c.next != current()
+        && c.authTime == request.auth.token.auth_time && freshPassword(c.started)
+        && request.time >= c.ready + duration.value(10,'s')
+        && !exists(/databases/$(database)/documents/resetEvents/$(c.next))
+        && getAfter(/databases/$(database)/documents/resetEvents/$(c.next)).data.previous == current();
+    }
+    match /meta/reset {
+      allow get: if member();
+      allow create, update: if resetAdmin() && validatedSwitch(request.resource.data);
+    }
     match /resetBackups/{id} { allow get: if admin(); }
-    match /resetEvents/{id} { allow read: if admin(); }
+    match /resetEvents/{id} {
+      allow read: if admin();
+      allow create: if resetAdmin() && id != current()
+        && getAfter(/databases/$(database)/documents/meta/reset).data.generation == id
+        && request.resource.data.keys().hasOnly(['previous','at','uid','by','mode','confirmation'])
+        && request.resource.data.mode == 'all'
+        && request.resource.data.previous == current() && request.resource.data.at == request.time
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.by == request.auth.token.email
+        && request.resource.data.confirmation.matches('^BIOVERDE-[a-f0-9]{8}$')
+        && id.matches('^' + request.resource.data.confirmation.split('-')[1] + '[a-f0-9]{24}$');
+    }
     match /{col}/{id} {
-      allow read: if operational(col) && member() && current() == 'legacy';
+      allow read: if operational(col) && member() && (current() == 'legacy' || admin());
       allow create, update: if operational(col) && member() && current() == 'legacy' && valid(col,id);
     }
     match /datasets/{generation}/{col}/{id} {
-      allow read: if operational(col) && member() && generation != 'legacy' && current() == generation;
+      allow read: if operational(col) && member() && generation != 'legacy' && (current() == generation || admin());
       allow create, update: if operational(col) && member() && generation != 'legacy'
         && current() == generation && valid(col,id);
     }
@@ -62,7 +113,7 @@ service cloud.firestore {
     match /meta/backup {
       allow read, create, update: if member();
     }
-    // No client can write roles, reset metadata, challenges, reset backups or events.
+    // Roles stay console-managed. No client can edit or delete a reset event.
     match /{document=**} { allow read, write: if false; }
   }
 }

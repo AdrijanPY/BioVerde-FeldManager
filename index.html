@@ -490,7 +490,7 @@ const colorOf=c=>{let h=0;for(const ch of c||'')h=(h*31+ch.charCodeAt(0))%360;re
 
 /* ---------- Betriebsstruktur (laut Pflanzplan) ---------- */
 const ZONES=[{id:'1',n:17,len:8},{id:'1B',n:5,len:3},{id:'2',n:8,len:8.6},{id:'3',n:12,len:26},{id:'4',n:16,len:13.3},{id:'5',n:12,len:27},{id:'6',n:17,len:40},{id:'7',n:17,len:40}];
-const BEDW=0.3,VER=2,APP_V='3.3';
+const BEDW=0.3,VER=2,APP_V='3.4';
 const generation=localStorage.bv_generation||'legacy';
 const SK=generation==='legacy'?'bv2_data':'bv2_data_'+generation;
 const zrank=z=>{const i=ZONES.findIndex(x=>x.id==z);return i<0?99:i};
@@ -824,7 +824,9 @@ async function onAct(el){
   else if(a=='imp')$('#file').click();
   else if(a=='logout'){if(!confirm(t('Abmelden? Die Daten bleiben in der Cloud, werden aber von diesem Gerät entfernt.')))return;deviceEvent('Abgemeldet');clearInterval(heartbeat);
     if(db&&account())db.doc('presence/'+account()).delete().catch(()=>{});
-    localStorage.removeItem('bv_authed');S=fresh();persist();await firebase.auth().signOut();closeSheet()}
+    localStorage.removeItem('bv_authed');
+    if(localStorage.bv_previous)localStorage.removeItem(localStorage.bv_previous);
+    localStorage.removeItem('bv_previous');S=fresh();persist();await firebase.auth().signOut();closeSheet()}
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&el.tagName!='SELECT')onAct(el)});
 document.addEventListener('change',e=>{if(e.target.dataset.a=='pst'){if(RO||lineChanged(L()))return;const p=L().plantings.find(x=>x.id==e.target.dataset.id);if(!p)return;p.status=e.target.value;if(p.status=='Wächst'&&p.harvest&&p.harvest<=today())p.harvest='';save('Status geändert',p.crop+' · '+p.id+' · '+p.status);sheetRender()}});
@@ -1929,14 +1931,17 @@ async function bkText(src,k){let o;if(src=='l')o=JSON.parse(localStorage.bv2_bk|
 /* ---------- Menü ---------- */
 // Der Pfad wird für die gesamte Lebensdauer des Tabs festgelegt.
 // Ein alter Tab darf seine Daten niemals in die neue Generation schreiben.
-const operating=col=>db.collection(generation==='legacy'?col:'datasets/'+generation+'/'+col);
+const operating=col=>db.collection(datasetPath(generation,col));
 const lang33=(de,es)=>LANG==='es'?es:de;
 let admin=false,resetEnabled=false,stopState,stopRole,stopTeam,heartbeat,teamTimer;
 function changeGeneration(next){
   if(next===generation)return;
   if(!/^[a-f0-9]{32}$/.test(next))return setSync('offline');
+  // Eine lokale Kopie für die manuelle Rettung ungesendeter Offline-Einträge.
+  const previous=localStorage.bv_previous;
+  if(previous&&previous!==SK)localStorage.removeItem(previous);
+  localStorage.bv_previous=SK;
   localStorage.bv_generation=next;
-  localStorage.removeItem(SK);
   location.reload();
 }
 addEventListener('storage',e=>{
@@ -1971,7 +1976,7 @@ function watchSession(user){
     if((!admin&&$('#teamLive'))||(!resetEnabled&&$('#resetPanel')))closeSheet();
   },()=>{admin=resetEnabled=false});
   stopState=db.doc('meta/reset').onSnapshot({includeMetadataChanges:true},doc=>{
-    if(doc.metadata.fromCache||user!==window.__user)return;
+    if(doc.metadata.fromCache||doc.metadata.hasPendingWrites||user!==window.__user)return;
     const next=doc.exists?doc.data().generation:'legacy';
     if(!next||next==='legacy'&&generation!=='legacy')return failed();
     if(next!==generation)return changeGeneration(next);
@@ -2019,11 +2024,62 @@ function teamView(){
     },()=>{offline=true;paint()});
 }
 const adminTitle=title=>'<div class="sh"><h2>'+title+'</h2><button class="ib" data-a="close">✕</button></div>';
+// Die unveränderliche Vorgängergeneration ist die Sicherung. Eine Transaktion
+// veröffentlicht gleichzeitig den neuen Pfad und den Verweis auf die Sicherung.
+const dataStores=['lines','nursery','seeds','moves'];
+const datasetPath=(id,col)=>id==='legacy'?col:'datasets/'+id+'/'+col;
 async function resetCall(data){
   if(!resetEnabled||RO||!navigator.onLine)throw Error('offline');
-  if(!firebase.functions)await loadScript(FB+'firebase-functions-compat.js');
-  const call=firebase.app().functions('europe-west1').httpsCallable('managerReset');
-  return (await call(data)).data;
+  const user=firebase.auth().currentUser;
+  if(!user||user.uid!==account())throw Error('account');
+  const challenge=db.doc('resetChallenges/'+user.uid);
+  const stamp=()=>firebase.firestore.FieldValue.serverTimestamp();
+  if(data.step==='begin'){
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    await challenge.set({previous:generation,next:id,started:stamp()});
+    return {id};
+  }
+  const id=data.id,phrase='BIOVERDE-'+id.slice(0,8);
+  if(data.step==='prepare'){
+    const token=await user.getIdTokenResult();
+    const counts={};
+    for(const col of dataStores){
+      const rows=await operating(col).get({source:'server'});
+      counts[col]=rows.size;
+    }
+    await db.runTransaction(async tx=>{
+      const ticket=(await tx.get(challenge)).data();
+      if(ticket?.next!==id||ticket.previous!==generation)throw Error('changed');
+      tx.update(challenge,{authTime:token.claims.auth_time,ready:stamp()});
+    });
+    return {phrase,counts};
+  }
+  if(data.step!=='commit'||data.code!==phrase||data.confirm!==true||data.mode!=='all')throw Error('confirmation');
+  await db.runTransaction(async tx=>{
+    const state=db.doc('meta/reset');
+    const current=(await tx.get(state)).data()?.generation||'legacy';
+    const ticket=(await tx.get(challenge)).data();
+    if(current!==generation||ticket?.next!==id||!ticket.ready)throw Error('changed');
+    tx.set(db.doc('resetEvents/'+id),{previous:generation,mode:'all',confirmation:data.code,
+      uid:user.uid,by:user.email,at:stamp()});
+    tx.set(state,{generation:id,at:stamp()});
+  });
+  return {generation:id};
+}
+async function resetExport(doc){
+  const event=doc.data();
+  if(event.backupHash){
+    const saved=(await db.doc('resetBackups/'+doc.id).get({source:'server'})).data();
+    const json=await ungz(saved);
+    if(await sha(json)!==event.backupHash)throw Error('backup');
+    return json;
+  }
+  const data={v:VER};
+  for(const col of dataStores){
+    const rows=await db.collection(datasetPath(event.previous,col)).get({source:'server'});
+    data[col]=Object.fromEntries(rows.docs.map(row=>[row.id,JSON.parse(row.get('json'))]));
+  }
+  return JSON.stringify(data);
 }
 function resetPanel(){
   if(!resetEnabled||RO)return;
@@ -2032,13 +2088,13 @@ function resetPanel(){
   const root=$('#resetPanel');
   const active=()=>root.isConnected&&sheet.classList.contains('on');
   const title=adminTitle(tr('Betriebsdaten zurücksetzen','Restablecer datos'));
-  const warning=tr('Alle Linien, Behandlungen, Ernten und Anzuchten werden aus dem aktiven Bestand entfernt. Archive und Benutzer bleiben erhalten. Vorher alle Geräte synchronisieren und die Arbeit pausieren.',
-    'Se retirarán todas las líneas, tratamientos, cosechas y siembras activas. Se conservan archivos y usuarios. Sincroniza todos los dispositivos y pausa el trabajo.');
-  const keep=tr('Samenbestand und Bewegungen behalten','Conservar existencias y movimientos');
-  const all=tr('Auch Samen und Bewegungen leeren','Vaciar también semillas y movimientos');
+  const warning=tr('Alle Felder, Behandlungen, Ernten, Anzuchten, Samen und Bewegungen starten leer. Der bisherige Cloud-Stand bleibt schreibgeschützt gesichert. Konten und Archive bleiben erhalten.',
+    'Los campos, tratamientos, cosechas, siembras, semillas y movimientos quedarán vacíos. La versión anterior de la nube se conservará en modo de solo lectura. Se mantienen cuentas y archivos.');
+  const all=tr('Alle Betriebsdaten zurücksetzen','Restablecer todos los datos operativos');
   const button=label=>'<button id="nextReset" class="btn dng" disabled>'+label+'</button>';
-  root.innerHTML=title+'<p>'+warning+'</p><select id="scope"><option value="keep">'+keep+'</option><option value="all">'+all+
-    '</option></select><label class="agree"><input type="checkbox">'+tr('Alle Geräte sind synchronisiert','Todos los dispositivos están sincronizados')+'</label>'+
+  root.innerHTML=title+'<p>'+warning+'</p><label class="agree"><input type="checkbox">'+
+    tr('Ich verstehe, dass ungesendete Offline-Änderungen nicht in den neuen Stand übernommen werden.',
+       'Entiendo que los cambios sin sincronizar no pasarán a la nueva versión.')+'</label>'+
     button(tr('Weiter zur Identitätsprüfung','Verificar identidad'))+'<div id="past"></div>';
   const next=$('#nextReset');
   root.querySelector('input').onchange=e=>next.disabled=!e.target.checked;
@@ -2049,15 +2105,21 @@ function resetPanel(){
   }
   // Sicherungen bestätigter Resets bleiben unabhängig von der normalen Rotation abrufbar.
   const past=$('#past');
+  const previous=localStorage.bv_previous;
+  if(previous&&localStorage[previous]){
+    const local=document.createElement('button');
+    local.className='btn s';
+    local.textContent=tr('↓ Lokale Kopie vor dem Reset','↓ Copia local anterior');
+    local.onclick=()=>DL('BioVerde-local.json',new Blob([localStorage[previous]],{type:'application/json'}));
+    past.append(local);
+  }
   db.collection('resetEvents').orderBy('at','desc').limit(10).get().then(list=>{
     for(const doc of list.docs){
       const b=document.createElement('button');
-      b.className='btn s';b.textContent='↓ JSON · '+new Date(doc.data().at).toLocaleString(LANG)+' · '+doc.data().by;
+      b.className='btn s';b.textContent='↓ JSON · '+new Date(doc.data().at?.toMillis?.()??doc.data().at).toLocaleString(LANG)+' · '+doc.data().by;
       b.onclick=async()=>{
         try{
-          const saved=(await db.doc('resetBackups/'+doc.id).get()).data();
-          const json=await ungz(saved);
-          if(await sha(json)!==doc.data().backupHash)throw Error('backup');
+          const json=await resetExport(doc);
           DL('BioVerde-'+doc.id+'.json',new Blob([json],{type:'application/json'}));
         }catch(e){fail(e)}
       };
@@ -2066,13 +2128,15 @@ function resetPanel(){
   }).catch(()=>{past.textContent='Offline'});
   next.onclick=async()=>{
     next.disabled=true;
-    const mode=$('#scope').value;
+    const mode='all';
     try{
+      if(!navigator.onLine)throw Error('offline');
       await db.waitForPendingWrites();
+      if(!active())return;
       const {id}=await resetCall({step:'begin',generation,mode});
       if(!active())return;
-      root.innerHTML=title+'<p>'+(mode==='keep'?keep:all)+'</p><label>'+tr('Manager-Passwort','Contraseña del gestor')+
-        '<input id="authAgain" type="password" autocomplete="current-password"></label>'+button(tr('Bestätigen und sichern','Confirmar y crear copia'));
+      root.innerHTML=title+'<p>'+all+'</p><label>'+tr('Manager-Passwort','Contraseña del gestor')+
+        '<input id="authAgain" type="password" autocomplete="current-password"></label>'+button(tr('Anmelden und prüfen','Verificar y revisar'));
       const auth=$('#nextReset'),pw=$('#authAgain');
       setTimeout(()=>auth.disabled=false,1200);
       auth.onclick=async()=>{
@@ -2087,11 +2151,11 @@ function resetPanel(){
           const {phrase,counts}=await resetCall({step:'prepare',id});
           if(!active())return;
           const labels={lines:'Linien',seeds:'Samen',moves:'Bewegungen',nursery:'Anzucht'};
-          root.innerHTML=title+'<p>'+tr('Gesicherte Datensätze','Registros respaldados')+'</p>'+
+          root.innerHTML=title+'<p>'+tr('Aktuelle Cloud-Dokumente','Documentos actuales en la nube')+'</p>'+
             Object.entries(counts).map(([k,v])=>'<div class="kv">'+t(labels[k])+' <b>'+Number(v)+'</b></div>').join('')+
-            '<p><strong>'+(mode==='keep'?keep:all)+'</strong></p><label>'+tr('Zur Bestätigung eintippen','Escribe para confirmar')+
+            '<p><strong>'+all+'</strong></p><label>'+tr('Zur Bestätigung eintippen','Escribe para confirmar')+
             '<b>'+esc(phrase)+'</b><input id="phrase" autocomplete="off"></label>'+button('');
-          const end=Date.now()+10000,commit=$('#nextReset'),field=$('#phrase');
+          const end=Date.now()+10100,commit=$('#nextReset'),field=$('#phrase');
           function update(){
             const left=Math.ceil((end-Date.now())/1000);
             commit.textContent=tr('Jetzt zurücksetzen','Restablecer ahora')+(left>0?' · '+left+' s':'');
@@ -2100,7 +2164,7 @@ function resetPanel(){
           }
           const timer=setInterval(update,250);field.oninput=update;update();
           commit.onclick=async()=>{
-            if(commit.disabled||!confirm(warning+'\n'+(mode==='keep'?keep:all)))return;
+            if(commit.disabled||!confirm(warning+'\n'+all))return;
             field.disabled=commit.disabled=true;
             try{changeGeneration((await resetCall({step:'commit',mode,id,code:field.value,confirm:true})).generation)}
             catch(e){fail(e)}
