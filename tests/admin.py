@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         assert js('window.stopped')
         js('resetEnabled=true;menu()')
         p.tap('[data-a=resetPanel]')
-        assert p.is_disabled('#nextReset') and p.input_value('#scope')=='keep'
+        assert p.is_disabled('#nextReset')
         assert js('sheet.scrollWidth<=sheet.clientWidth')
         p.check('#resetPanel input')
         p.tap('#nextReset')
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
         assert js('calls.length')==2
         p.once('dialog',lambda d:d.accept())
         p.tap('#nextReset')
-        assert js("calls[2].confirm && calls[2].mode==='keep' && !JSON.stringify(calls).includes('example')")
+        assert js("calls[2].confirm && calls[2].mode==='all' && !JSON.stringify(calls).includes('example')")
         # The tab can never write its old data to the new generation.
         js("""()=>{
           db={collection:path=>path};

@@ -2,3 +2,5 @@ functions/node_modules/
 functions/.env*
 *-debug.log
 .firebase/
+
+tests/firestore/node_modules/

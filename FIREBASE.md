@@ -1,6 +1,10 @@
-# BioVerde V3.3 einrichten
+# BioVerde V3.4 einrichten
 
-## Vor dem Merge
+## Kurz erklärt
+
+Nur das Gerät des Admins muss online sein. Mit Firebase Authentication und Cloud Firestore im Spark-Tarif kann BioVerde auf einen leeren Arbeitsstand umschalten. Die Anmeldung bleibt auf allen Geräten erhalten. Der frühere Cloud-Stand bleibt für Administratoren als schreibgeschützte Sicherung erhalten. Der Reset benötigt weder Cloud Functions noch ein Abrechnungskonto.
+
+## Einmalige Einrichtung vor dem Merge
 
 1. In der aktuellen App eine JSON-Sicherung herunterladen. Vorhandene Firebase-Regeln ebenfalls sichern. Die deaktivierte Selbstregistrierung in Authentication beibehalten. Alle angemeldeten Konten dürfen weiterhin normale Betriebsdaten bearbeiten.
 2. In der Firebase-Konsole unter **Authentication → Users** die UID des eigenen Manager-Kontos kopieren. In **Firestore Database → Daten** das Dokument `members/<UID>` mit der UID als Dokument-ID anlegen. Zwei Felder setzen.
@@ -17,7 +21,7 @@
    firebase deploy --only firestore:rules --project bioverde-9488a
    ```
 
-4. Erst dann V3.3 auf GitHub Pages freigeben. Die bisherigen Regeln blockieren die Abfrage von `meta/reset` und damit den Start der V3.3-Synchronisierung. Vor dem ersten Reset bleiben die bisherigen Datenpfade aktiv. Die App legt den neuen Datenstand selbst an.
+4. Erst dann V3.4 auf GitHub Pages freigeben. Die Regeln von V3.3 erlauben noch keinen Spark-Reset. Ältere Regeln können sogar die Abfrage von `meta/reset` und damit den Start der Synchronisierung blockieren. Vor dem ersten Reset bleiben die bisherigen Datenpfade aktiv. Die App legt den neuen Datenstand selbst an.
 5. App neu laden, Versionsnummer und Cloud-Status prüfen. Mit einem zweiten, normalen Konto die getrennten Menüs und eine Synchronisierung mit Testdaten prüfen. Keine Test-Resets in Produktion ausführen.
 
 ## Spark mit Firestore
@@ -26,41 +30,42 @@
 
 Ein sichtbarer Tab sendet bei Bereichswechseln (mindestens zwei Sekunden Abstand) und sonst alle 75 Sekunden eine Meldung. Das ergibt bei acht Stunden etwa 384 Schreibvorgänge pro Tab zuzüglich der Wechsel. Bei geschlossenen Tabs oder Netzverlust verschwindet der Eintrag nach rund zwei Minuten aus der Ansicht. Das letzte Dokument bleibt bis zum Überschreiben oder Abmelden gespeichert. Es gibt keine Verlaufsdaten in dieser Sammlung. Die Adminansicht hört nur im geöffneten Zustand auf Änderungen. Firestore-Kontingente einschließlich Regelabfragen im Blick behalten. Keine Realtime Database erforderlich.
 
-## Optionaler Reset mit Blaze
+## Einen vollständigen Neustart ausführen
 
-Die Cloud Function erfordert Blaze, ein Abrechnungskonto und Berechtigungen für das Deployment. Budgetwarnungen einrichten. Der Spark-Betrieb oben funktioniert unabhängig davon. `resetEnabled` bis zur fertigen Einrichtung auf **false** lassen.
+1. Die UID des Manager-Logins unter **Authentication → Users** prüfen. In **Firestore Database → Daten → members → eigene UID** das Feld `resetEnabled` auf den Boolean-Wert `true` setzen. Nur das vorgesehene Admin-Konto freigeben. Alle Konten mit der Kombination `role = admin` und `resetEnabled = true` haben Reset-Rechte. Mitarbeiter brauchen keine neuen Konten und keine Dokumente.
+2. Im Feld-Manager **Menü → Betriebsdaten zurücksetzen** öffnen. Den Hinweis auf ungesendete Offline-Änderungen bestätigen. Nur dieser Browser muss online sein. Die App wartet auf seine eigenen ausstehenden Firestore-Schreibvorgänge.
+3. Das Passwort des Manager-Kontos erneut bei Firebase bestätigen. Die App zählt anschließend die Dokumente der vier aktiven Sammlungen. Diese Zahlen sind eine Vorschau und können sich bis zum Umschalten noch ändern.
+4. Den angezeigten Code eintippen, zehn Sekunden warten und die Schlussfrage bestätigen. Innerhalb von fünf Minuten abschließen. Bei einem Fehler zunächst den aktuellen Stand prüfen.
+5. Die App lädt automatisch neu. Prüfen, ob Felder, Anzucht, Samenbestand und Bewegungen leer sind. Im Reset-Menü kann der vorherige Stand als JSON heruntergeladen werden. Anschließend `resetEnabled` wieder auf `false` setzen.
 
-1. Node.js 22 und die aktuelle Firebase CLI verwenden. Mit einem für das Projekt berechtigten Konsolenkonto anmelden. Das ist unabhängig vom Manager-Login.
-2. In `functions/.env.bioverde-9488a` eine Zeile `RESET_ADMIN_UID=<UID des Manager-Kontos>` speichern. Diese Datei ist von Git ausgeschlossen und muss bei einem neuen Checkout lokal erstellt werden. Keine Service-Account-Schlüssel ins Repository legen.
-3. Aus dem Repository ausführen.
+### Was passiert mit den Daten?
 
-   ```sh
-   cd functions
-   npm ci
-   cd ..
-   firebase deploy --only functions:managerReset --project bioverde-9488a
-   ```
+- **Leerer Start** für die 104 Linien einschließlich Behandlungen und Erntehistorie, Anzuchten, Samen und Bewegungen. Dieser vollständige Spark-Reset übernimmt kein Samenlager. Nutzerkonten, Rollen, Jahresarchive und vorhandene Sicherungen bleiben erhalten.
+- **Automatische Sicherung** durch Sperren des bisherigen Datenstands. Alle bis zum Umschalten in der Cloud angekommenen Daten einschließlich der Protokolle bleiben dort. Es wird nichts physisch aus Firestore gelöscht. Die App bietet die letzten zehn Stände im Reset-Menü zum Download an. Für eine unabhängige Kopie das JSON separat aufbewahren. Alte Stände belegen weiterhin Speicher. Vorschau und Download verbrauchen Dokumentlesevorgänge. Spark-Kontingente beachten.
+- **Offlinegeräte** erhalten beim nächsten Verbinden den aktiven Pfad. Alte Schreibvorgänge werden von den Regeln abgewiesen. Änderungen, die nie in der Cloud ankamen, fehlen in der Sicherung. V3.4 bewahrt den letzten lokalen Stand getrennt auf dem jeweiligen Gerät auf. Ein Admin kann ihn dort im Reset-Menü herunterladen, sofern der Browser ihn noch hat. Eine Abmeldung, das Löschen der Browserdaten oder ein weiterer Wechsel kann diese Kopie entfernen. V3.3 erkennt den Wechsel bereits, hat diese lokale Rettungsfunktion aber noch nicht. Ältere App-Versionen müssen aktualisiert werden. Niemand muss sich abmelden.
+- **Wiederherstellung** bei Bedarf zuerst den aktuellen Stand exportieren und die Arbeit pausieren. Die gewünschte JSON-Datei mit **Menü → Sicherung importieren** als Admin einspielen. Dieser Import überschreibt die aktiven Daten in mehreren Schreibvorgängen. Danach den Cloud-Status prüfen. Den Zeiger `meta/reset` niemals manuell löschen oder zurücksetzen.
 
-4. Erst nach erfolgreichem Deployment bei diesem Manager-Konto `resetEnabled` auf **true** setzen. Das Backend verlangt zusätzlich die konfigurierte UID, die Adminrolle, ein gültiges, nicht widerrufenes Firebase-Token und eine frische Anmeldung mit Passwort. Zum Sperren des Resets `resetEnabled` wieder auf **false** setzen.
+### Schutz und Grenzen
 
-### Ablauf und Grenzen
+Die Firestore-Regeln prüfen Adminrolle, Freigabe, erneute Passwortanmeldung nach Beginn, Zeitfenster und Wartefrist. Das Umschalten von `meta/reset` auf einen neuen Pfad unter `datasets` und das unveränderliche Ereignis in `resetEvents` erfolgen gemeinsam in einer Transaktion. Eine alte Generation kann über die App nicht erneut aktiviert werden. Die bisherigen Sammlungen bleiben beim ersten Wechsel am alten Ort. Die Regeln müssen aktiv bleiben.
 
-- Vorher auf allen Geräten V3.3 laden, ausstehende Änderungen synchronisieren, eine aktuelle JSON-Kopie sichern und die Arbeit pausieren. Ein Server kann ungesendete Änderungen fremder Offlinegeräte nicht sichern.
-- Unter **Menü → Betriebsdaten zurücksetzen** ist die Übernahme des Samenbestands voreingestellt. Artikel und Bewegungen bleiben erhalten. Der bisherige Aussaatverbrauch wird pro Artikel als Ausgang übernommen, damit die Menge unverändert bleibt. Bei der zweiten Option startet auch das Samenlager leer.
-- Nach der Passwortprüfung erstellt der Server eine komprimierte JSON-Sicherung unter `resetBackups`. Zahl der gespeicherten Dokumente prüfen, einmaligen Text eingeben, zehn Sekunden warten und abschließend bestätigen. Die Freigabe verfällt nach fünf Minuten. Bei Datenänderungen, defekter Sicherung oder zu großen Datenmengen wird abgebrochen. Grenzen sind 900.000 Base64-Zeichen für die Sicherung und 490 übernommene Lagerdokumente inklusive Sammelausgängen. Auch abgebrochene Vorbereitungen können Sicherungen hinterlassen.
-- Eine Transaktion schreibt das unveränderliche Reset-Ereignis und schaltet `meta/reset` um. Die neue aktive Sammlung liegt unter `datasets/<Generation>/…`. Alte Versionen können den bisherigen Datenstand nicht mehr beschreiben. V3.3 lädt den neuen Stand ohne Abmeldung. Konten, Archive und bisherige Sicherungen bleiben erhalten. Das ist ein logischer Neustart. Alte Datensätze und ihre Protokolle bleiben im bisherigen Datenstand und in der Sicherung erhalten. Aufbewahrung und Kosten regelmäßig prüfen.
-- Admins können die letzten zehn bestätigten Reset-Sicherungen unten im Reset-Menü herunterladen. Die App prüft dabei den SHA-256-Wert. Zur Wiederherstellung aktuelle Daten erneut exportieren, alle Geräte synchronisieren, Arbeiten pausieren und dann über **Menü → Sicherung importieren** die geprüfte Datei einspielen. Dieser bisherige Import überschreibt aktive Daten in einzelnen Schreibvorgängen. Anschließend Synchronisierung und Bestand prüfen. Nach dem ersten Reset V3.2 nicht ohne Datenmigration wieder einsetzen.
-- Die Regeln schützen den Generationswechsel und die Reset-Sicherungen vor Client-Schreibzugriffen. Normale Bearbeiter können weiterhin einzelne Betriebsdokumente überschreiben. Die Einschränkung des bisherigen JSON-Imports auf das Adminmenü schützt vor Fehlbedienung. Schutz gegen gezielte Massenänderungen über eigene Clients erfordert zusätzlich serverseitige Fachoperationen.
+Der sichtbare Code und die Dialoge helfen gegen Versehen. Sie sind kein zweiter Faktor. Normale Mitarbeiter können weiterhin einzelne aktive Datensätze bearbeiten. Bei Wechsel von der bisherigen Variante keine Cloud Function bereitstellen. Eine früher separat bereitgestellte Function wird durch einen Git-Merge nicht entfernt.
 
 ## Lokale Prüfung
 
-Nach `npm ci` im Verzeichnis `functions` im Repository-Stamm den Firestore-Emulator mit `firebase emulators:start --only firestore --project demo-bioverde` starten. In einem zweiten Terminal ausführen.
+In `tests/firestore` mit Node.js 22 einmal `npm ci` ausführen. Im Repository-Stamm mit der Firebase CLI den lokalen Emulator starten.
 
 ```sh
-cd functions
+firebase emulators:start --only firestore --project demo-bioverde
+```
+
+In einem zweiten Terminal aus dem Repository-Stamm testen.
+
+```sh
+cd tests/firestore
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8181 node --test reset.test.js
-cd ..
+cd ../..
 python -B tests/admin.py
 ```
 
-Der Firestore-Test leert ausschließlich das lokale Demo-Projekt. Der Browser-Test verwendet Playwright, Chromium, simulierte Firebase-Antworten und gesperrte externe Netzwerkanfragen.
+Der Firestore-Test leert ausschließlich das lokale Demo-Projekt. Er verwendet simulierte Authentifizierungsdaten. Der Browser-Test verwendet Playwright, Chromium, simulierte Firebase-Antworten und gesperrte externe Netzwerkanfragen.
