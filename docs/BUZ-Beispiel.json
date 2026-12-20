@@ -1,0 +1,1178 @@
+{
+  "v": 2,
+  "lines": {
+    "1-1": {
+      "zone": "1",
+      "line": 1,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-2": {
+      "zone": "1",
+      "line": 2,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-3": {
+      "zone": "1",
+      "line": 3,
+      "plantings": [],
+      "treatments": [],
+      "history": [
+        {
+          "id": "7d3b6e83-5917-48b1-ab0f-d690447e159e",
+          "crop": "Tomate",
+          "share": "1/4",
+          "areaM2": 0.6,
+          "plant": "2025-04-01",
+          "harvest": "",
+          "status": "Wächst",
+          "by": "demo@example.org",
+          "origin": {
+            "type": "direct",
+            "seedId": "cwhfikht",
+            "seedCode": "T-01",
+            "variety": "Roma",
+            "brand": "Verde",
+            "lot": "LOT-7",
+            "unit": "semillas",
+            "used": 12,
+            "sown": "2025-04-01"
+          },
+          "done": "2025-06-03",
+          "yield": "2,75 kg",
+          "yieldAmount": 2.75,
+          "yieldUnit": "kg",
+          "doneBy": "demo@example.org",
+          "treatments": []
+        },
+        {
+          "id": "ef6e9e3e-68ff-46ba-a163-525df5dec02a",
+          "crop": "Tomate",
+          "share": "1/4",
+          "areaM2": 0.6,
+          "plant": "2025-04-01",
+          "harvest": "",
+          "status": "Wächst",
+          "by": "demo@example.org",
+          "origin": {
+            "type": "purchase",
+            "variety": "Rio",
+            "supplier": "Demo & Co."
+          },
+          "count": 4,
+          "done": "2025-06-03",
+          "yield": "2 Kisten + 1 kg",
+          "yieldAmount": null,
+          "yieldUnit": "",
+          "doneBy": "demo@example.org",
+          "treatments": []
+        },
+        {
+          "id": "bbb98bd7-4430-4145-b930-529bcef9f91a",
+          "crop": "Tomate",
+          "share": "1/2",
+          "areaM2": 1.2,
+          "plant": "2025-04-01",
+          "harvest": "",
+          "status": "Wächst",
+          "by": "demo@example.org",
+          "origin": {
+            "seedId": "cwhfikht",
+            "seedCode": "T-01",
+            "variety": "Roma",
+            "brand": "Verde",
+            "lot": "LOT-7",
+            "unit": "semillas",
+            "type": "nursery",
+            "sown": "2025-03-02",
+            "tray": 5,
+            "sownBy": "demo@example.org",
+            "batchUsed": 50
+          },
+          "nurseryId": "9hcce6on",
+          "count": 25,
+          "done": "2025-06-03",
+          "yield": "8 Kisten",
+          "yieldAmount": 8,
+          "yieldUnit": "Kisten",
+          "doneBy": "demo@example.org",
+          "treatments": []
+        }
+      ],
+      "note": "",
+      "u": 1797774501916,
+      "audit": [
+        {
+          "at": 1797774500336,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Ausgepflanzt",
+          "info": "Tomate · T-01 · 9hcce6on · bbb98bd7-4430-4145-b930-529bcef9f91a · 25 · 1/2"
+        },
+        {
+          "at": 1797774500974,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Bepflanzt",
+          "info": "Tomate · 1/4 · 7d3b6e83-5917-48b1-ab0f-d690447e159e · Direktsaat"
+        },
+        {
+          "at": 1797774501240,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Bepflanzt",
+          "info": "Tomate · 1/4 · ef6e9e3e-68ff-46ba-a163-525df5dec02a · Zugekaufte Jungpflanzen"
+        },
+        {
+          "at": 1797774501504,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Geerntet",
+          "info": "Tomate · 7d3b6e83-5917-48b1-ab0f-d690447e159e · 2,75 kg"
+        },
+        {
+          "at": 1797774501733,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Geerntet",
+          "info": "Tomate · ef6e9e3e-68ff-46ba-a163-525df5dec02a · 2 Kisten + 1 kg"
+        },
+        {
+          "at": 1797774501916,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Geerntet",
+          "info": "Tomate · bbb98bd7-4430-4145-b930-529bcef9f91a · 8 Kisten"
+        }
+      ]
+    },
+    "1-4": {
+      "zone": "1",
+      "line": 4,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-5": {
+      "zone": "1",
+      "line": 5,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-6": {
+      "zone": "1",
+      "line": 6,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-7": {
+      "zone": "1",
+      "line": 7,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-8": {
+      "zone": "1",
+      "line": 8,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-9": {
+      "zone": "1",
+      "line": 9,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-10": {
+      "zone": "1",
+      "line": 10,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-11": {
+      "zone": "1",
+      "line": 11,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-12": {
+      "zone": "1",
+      "line": 12,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-13": {
+      "zone": "1",
+      "line": 13,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-14": {
+      "zone": "1",
+      "line": 14,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-15": {
+      "zone": "1",
+      "line": 15,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-16": {
+      "zone": "1",
+      "line": 16,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1-17": {
+      "zone": "1",
+      "line": 17,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1B-1": {
+      "zone": "1B",
+      "line": 1,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1B-2": {
+      "zone": "1B",
+      "line": 2,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1B-3": {
+      "zone": "1B",
+      "line": 3,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1B-4": {
+      "zone": "1B",
+      "line": 4,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "1B-5": {
+      "zone": "1B",
+      "line": 5,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "2-1": {
+      "zone": "2",
+      "line": 1,
+      "plantings": [],
+      "treatments": [],
+      "history": [
+        {
+          "id": "dde1aabd-bd88-4604-b393-8ae0a288f446",
+          "crop": "Tomate",
+          "share": "1/3",
+          "areaM2": 0.86,
+          "plant": "2025-04-01",
+          "harvest": "",
+          "status": "Wächst",
+          "by": "demo@example.org",
+          "origin": {
+            "type": "other",
+            "reason": "Versuch"
+          },
+          "done": "2025-06-03",
+          "yield": "0 kg",
+          "yieldAmount": 0,
+          "yieldUnit": "kg",
+          "doneBy": "demo@example.org",
+          "treatments": []
+        }
+      ],
+      "note": "",
+      "u": 1797774502300,
+      "audit": [
+        {
+          "at": 1797774502138,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Bepflanzt",
+          "info": "Tomate · 1/3 · dde1aabd-bd88-4604-b393-8ae0a288f446 · Sonstige / unbekannt"
+        },
+        {
+          "at": 1797774502300,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Geerntet",
+          "info": "Tomate · dde1aabd-bd88-4604-b393-8ae0a288f446 · 0 kg"
+        }
+      ]
+    },
+    "2-2": {
+      "zone": "2",
+      "line": 2,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "2-3": {
+      "zone": "2",
+      "line": 3,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "2-4": {
+      "zone": "2",
+      "line": 4,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "2-5": {
+      "zone": "2",
+      "line": 5,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "2-6": {
+      "zone": "2",
+      "line": 6,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "2-7": {
+      "zone": "2",
+      "line": 7,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "2-8": {
+      "zone": "2",
+      "line": 8,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-1": {
+      "zone": "3",
+      "line": 1,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-2": {
+      "zone": "3",
+      "line": 2,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-3": {
+      "zone": "3",
+      "line": 3,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-4": {
+      "zone": "3",
+      "line": 4,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-5": {
+      "zone": "3",
+      "line": 5,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-6": {
+      "zone": "3",
+      "line": 6,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-7": {
+      "zone": "3",
+      "line": 7,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-8": {
+      "zone": "3",
+      "line": 8,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-9": {
+      "zone": "3",
+      "line": 9,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-10": {
+      "zone": "3",
+      "line": 10,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-11": {
+      "zone": "3",
+      "line": 11,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "3-12": {
+      "zone": "3",
+      "line": 12,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-1": {
+      "zone": "4",
+      "line": 1,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-2": {
+      "zone": "4",
+      "line": 2,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-3": {
+      "zone": "4",
+      "line": 3,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-4": {
+      "zone": "4",
+      "line": 4,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-5": {
+      "zone": "4",
+      "line": 5,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-6": {
+      "zone": "4",
+      "line": 6,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-7": {
+      "zone": "4",
+      "line": 7,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-8": {
+      "zone": "4",
+      "line": 8,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-9": {
+      "zone": "4",
+      "line": 9,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-10": {
+      "zone": "4",
+      "line": 10,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-11": {
+      "zone": "4",
+      "line": 11,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-12": {
+      "zone": "4",
+      "line": 12,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-13": {
+      "zone": "4",
+      "line": 13,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-14": {
+      "zone": "4",
+      "line": 14,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-15": {
+      "zone": "4",
+      "line": 15,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "4-16": {
+      "zone": "4",
+      "line": 16,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-1": {
+      "zone": "5",
+      "line": 1,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-2": {
+      "zone": "5",
+      "line": 2,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-3": {
+      "zone": "5",
+      "line": 3,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-4": {
+      "zone": "5",
+      "line": 4,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-5": {
+      "zone": "5",
+      "line": 5,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-6": {
+      "zone": "5",
+      "line": 6,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-7": {
+      "zone": "5",
+      "line": 7,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-8": {
+      "zone": "5",
+      "line": 8,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-9": {
+      "zone": "5",
+      "line": 9,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-10": {
+      "zone": "5",
+      "line": 10,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-11": {
+      "zone": "5",
+      "line": 11,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "5-12": {
+      "zone": "5",
+      "line": 12,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-1": {
+      "zone": "6",
+      "line": 1,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-2": {
+      "zone": "6",
+      "line": 2,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-3": {
+      "zone": "6",
+      "line": 3,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-4": {
+      "zone": "6",
+      "line": 4,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-5": {
+      "zone": "6",
+      "line": 5,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-6": {
+      "zone": "6",
+      "line": 6,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-7": {
+      "zone": "6",
+      "line": 7,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-8": {
+      "zone": "6",
+      "line": 8,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-9": {
+      "zone": "6",
+      "line": 9,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-10": {
+      "zone": "6",
+      "line": 10,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-11": {
+      "zone": "6",
+      "line": 11,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-12": {
+      "zone": "6",
+      "line": 12,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-13": {
+      "zone": "6",
+      "line": 13,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-14": {
+      "zone": "6",
+      "line": 14,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-15": {
+      "zone": "6",
+      "line": 15,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-16": {
+      "zone": "6",
+      "line": 16,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "6-17": {
+      "zone": "6",
+      "line": 17,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-1": {
+      "zone": "7",
+      "line": 1,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-2": {
+      "zone": "7",
+      "line": 2,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-3": {
+      "zone": "7",
+      "line": 3,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-4": {
+      "zone": "7",
+      "line": 4,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-5": {
+      "zone": "7",
+      "line": 5,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-6": {
+      "zone": "7",
+      "line": 6,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-7": {
+      "zone": "7",
+      "line": 7,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-8": {
+      "zone": "7",
+      "line": 8,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-9": {
+      "zone": "7",
+      "line": 9,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-10": {
+      "zone": "7",
+      "line": 10,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-11": {
+      "zone": "7",
+      "line": 11,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-12": {
+      "zone": "7",
+      "line": 12,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-13": {
+      "zone": "7",
+      "line": 13,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-14": {
+      "zone": "7",
+      "line": 14,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-15": {
+      "zone": "7",
+      "line": 15,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-16": {
+      "zone": "7",
+      "line": 16,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    },
+    "7-17": {
+      "zone": "7",
+      "line": 17,
+      "plantings": [],
+      "treatments": [],
+      "history": [],
+      "note": "",
+      "u": 0
+    }
+  },
+  "nursery": {
+    "9hcce6on": {
+      "id": "9hcce6on",
+      "crop": "Tomate",
+      "variety": "Roma",
+      "tray": 5,
+      "seeds": "50",
+      "sown": "2025-03-02",
+      "out": "",
+      "note": "",
+      "seedSnapshot": {
+        "seedId": "cwhfikht",
+        "seedCode": "T-01",
+        "variety": "Roma",
+        "brand": "Verde",
+        "lot": "LOT-7",
+        "unit": "semillas"
+      },
+      "seedCode": "T-01",
+      "used": 50,
+      "system": "Orgánico",
+      "germ": "",
+      "by": "demo@example.org",
+      "u": 1797774500327,
+      "audit": [
+        {
+          "at": 1797774499757,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Ausgesät",
+          "info": "Tomate · Roma · 5 · 50"
+        },
+        {
+          "at": 1797774500336,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Ausgepflanzt",
+          "info": "1-3 × 25"
+        }
+      ],
+      "usable": 45
+    }
+  },
+  "seeds": {
+    "cwhfikht": {
+      "id": "cwhfikht",
+      "code": "T-01",
+      "crop": "Tomate",
+      "variety": "Roma",
+      "type": "",
+      "brand": "Verde",
+      "lot": "LOT-7",
+      "pres": "",
+      "unit": "semillas",
+      "init": 100,
+      "min": 0,
+      "bought": "",
+      "expiry": "",
+      "germ": "",
+      "price": "",
+      "note": "",
+      "by": "demo@example.org",
+      "u": 1797774499673,
+      "audit": [
+        {
+          "at": 1797774499673,
+          "user": "demo@example.org",
+          "uid": "demo",
+          "action": "Artikel angelegt",
+          "info": "Tomate · T-01"
+        }
+      ]
+    }
+  },
+  "moves": {}
+}
