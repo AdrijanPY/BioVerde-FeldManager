@@ -31,7 +31,7 @@ def run(browser, engine, lang):
     page.tap('.card[data-k="1-3"]')
     page.tap('#sheet details summary')
     page.select_option('#fc', 'Tomate')
-    assert js("Array.from($('#fieldSource').options,o=>o.value)") == ['', 'n', 'b', '-']
+    assert js("Array.from($('#fieldSource').options,o=>o.value)") == ['', 'n', 'b', '@direct', '@purchase', '@other']
     for label in ['Marmande', 'Roma', 'T01']:
         assert label in page.text_content('#fieldSource')
     page.select_option('#fieldSource', 'n')
@@ -45,7 +45,7 @@ def run(browser, engine, lang):
     page.fill('#fh', '2099-01-01')
     page.tap('[data-a=addpl]')
     page.wait_for_selector('#sheet .trace')
-    assert 'Marmande' in page.inner_text('#sheet .trace')
+    assert 'Marmande' in page.locator('#sheet .trace').last.inner_text()
     assert js("""() => {
       const p=L().plantings[1];
       return p.nurseryId==='n' && p.count===25 && p.share==='1/2' && p.harvest==='2099-01-01'
@@ -84,7 +84,8 @@ def run(browser, engine, lang):
     js("closeSheet();cur='1-5';openSheet('');sheetRender()")
     page.select_option('#fc', 'Tomate')
     assert js("!$('#fieldSource').querySelector('option[value=n]')")
-    page.select_option('#fieldSource', '-')
+    page.select_option('#fieldSource', '@other')
+    page.fill('#fieldReason', 'Test')
     page.tap('[data-a=addpl]')
     assert js("L().plantings.length===1 && !L().plantings[0].nurseryId")
     # A change from another device must invalidate the line form.
@@ -93,7 +94,8 @@ def run(browser, engine, lang):
       S.lines[cur]={...L(),note:'Remote',u:Date.now()};
     }""")
     page.select_option('#fc', 'Tomate')
-    page.select_option('#fieldSource', '-')
+    page.select_option('#fieldSource', '@other')
+    page.fill('#fieldReason', 'Test')
     page.tap('[data-a=addpl]')
     assert js("L().note==='Remote' && !L().plantings.length && !L().audit")
     # Create an article and sow a custom crop, then change its code as a second user.
